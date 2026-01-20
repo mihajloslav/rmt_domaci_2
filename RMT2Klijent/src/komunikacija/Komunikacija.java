@@ -1,57 +1,133 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package komunikacija;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import transfer.KlijentskiZahtev;
+import transfer.ServerskiOdgovor;
 
 /**
- *
+ * Singleton klasa za komunikaciju sa serverom
  * @author mihajlo
  */
 public class Komunikacija {
     private static Komunikacija instance;
-    Socket s;
+    private Socket socket;
+    private boolean konektovan = false;
     
-    private Komunikacija(){
-        try {
-            s = new Socket("localhost", 9000);
-        } catch (IOException ex) {
-            System.getLogger(Komunikacija.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
+    private Komunikacija() {
+        // Prazan konstruktor - konekcija se uspostavlja eksplicitno
     }
     
-    public static Komunikacija getInstance(){
-        if(instance == null)
+    public static Komunikacija getInstance() {
+        if (instance == null) {
             instance = new Komunikacija();
+        }
         return instance;
     }
     
-    public Object primiOdgovor(){
-        ObjectInputStream ois;
+    /**
+     * Povezivanje sa serverom
+     */
+    public boolean poveziSe(String host, int port) {
         try {
-            ois = new ObjectInputStream(s.getInputStream());
-            return ois.readObject();
+            socket = new Socket(host, port);
+            konektovan = true;
+            
+            // Primi inicijalnu poruku od servera
+            ServerskiOdgovor odgovor = primiOdgovor();
+            if (odgovor != null) {
+                System.out.println("Server: " + odgovor.getPoruka());
+            }
+            
+            return true;
+            
         } catch (IOException ex) {
-            System.getLogger(Komunikacija.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        } catch (ClassNotFoundException ex) {
-            System.getLogger(Komunikacija.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            Logger.getLogger(Komunikacija.class.getName())
+                .log(Level.SEVERE, "Greška pri povezivanju sa serverom", ex);
+            konektovan = false;
+            return false;
         }
-        return null;
     }
     
-    public void posaljiZahtev(KlijentskiZahtev kz){
+    /**
+     * Povezivanje na localhost:9000
+     */
+    public boolean poveziSe() {
+        return poveziSe("localhost", 9000);
+    }
+    
+    /**
+     * Prijem odgovora od servera
+     */
+    public ServerskiOdgovor primiOdgovor() {
         try {
-            ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
-            oos.writeObject(kz);
-            oos.flush();
+            ObjectInputStream ois = new ObjectInputStream(socket.getInputStream());
+            return (ServerskiOdgovor) ois.readObject();
+            
         } catch (IOException ex) {
-            System.getLogger(Komunikacija.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            Logger.getLogger(Komunikacija.class.getName())
+                .log(Level.SEVERE, "Greška pri primanju odgovora", ex);
+            diskonektujSe();
+            return null;
+            
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(Komunikacija.class.getName())
+                .log(Level.SEVERE, "Nepoznat tip odgovora", ex);
+            return null;
+        }
+    }
+    
+    /**
+     * Slanje zahteva serveru
+     */
+    public void posaljiZahtev(KlijentskiZahtev zahtev) {
+        try {
+            ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream());
+            oos.writeObject(zahtev);
+            oos.flush();
+            
+        } catch (IOException ex) {
+            Logger.getLogger(Komunikacija.class.getName())
+                .log(Level.SEVERE, "Greška pri slanju zahteva", ex);
+            diskonektujSe();
+        }
+    }
+    
+    /**
+     * Diskonektovanje od servera
+     */
+    public void diskonektujSe() {
+        try {
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+                System.out.println("Diskonektovan od servera.");
+            }
+            konektovan = false;
+            
+        } catch (IOException ex) {
+            Logger.getLogger(Komunikacija.class.getName())
+                .log(Level.SEVERE, "Greška pri diskonektovanju", ex);
+        }
+    }
+    
+    /**
+     * Provera da li je klijent konektovan
+     */
+    public boolean isKonektovan() {
+        return konektovan && socket != null && !socket.isClosed();
+    }
+    
+    /**
+     * Reset instance (za ponovno povezivanje)
+     */
+    public static void resetInstance() {
+        if (instance != null) {
+            instance.diskonektujSe();
+            instance = null;
         }
     }
 }

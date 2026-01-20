@@ -1,24 +1,28 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package forme;
 
+import logika.Controller;
 import niti.PokreniServer;
+import javax.swing.*;
+import java.awt.*;
 
 /**
- *
+ * Glavna forma servera za upravljanje serverom
  * @author mihajlo
  */
 public class ServerskaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ServerskaForma.class.getName());
+    private PokreniServer server;
+    private JTextArea textAreaLog;
 
     /**
      * Creates new form ServerskaForma
      */
     public ServerskaForma() {
         initComponents();
+        setTitle("Australian Open 2026 - Server");
+        setLocationRelativeTo(null);
+        prikaziStatistiku();
     }
 
     /**
@@ -51,16 +55,64 @@ public class ServerskaForma extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(99, 99, 99)
                 .addComponent(jButtonPokreni)
-                .addContainerGap(304, Short.MAX_VALUE))
+                .addContainerGap(289, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButtonPokreniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPokreniActionPerformed
-        PokreniServer ps = new PokreniServer();
-        ps.start();
+        try {
+            server = new PokreniServer();
+            server.start();
+            
+            jButtonPokreni.setEnabled(false);
+            jButtonZaustavi.setEnabled(true);
+            jLabelStatus.setText("Status: Server je pokrenut na portu 9000");
+            jLabelStatus.setForeground(Color.GREEN);
+            
+            dodajLog("Server je uspešno pokrenut!");
+            prikaziStatistiku();
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, 
+                "Greška pri pokretanju servera: " + e.getMessage(),
+                "Greška", JOptionPane.ERROR_MESSAGE);
+            dodajLog("GREŠKA: " + e.getMessage());
+        }
     }//GEN-LAST:event_jButtonPokreniActionPerformed
+
+    private void jButtonZaustaviActionPerformed(java.awt.event.ActionEvent evt) {
+        try {
+            if (server != null) {
+                server.zatvoriServer();
+                server = null;
+            }
+            
+            jButtonPokreni.setEnabled(true);
+            jButtonZaustavi.setEnabled(false);
+            jLabelStatus.setText("Status: Server je zaustavljen");
+            jLabelStatus.setForeground(Color.RED);
+            
+            dodajLog("Server je zaustavljen!");
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, 
+                "Greška pri zaustavljanju servera: " + e.getMessage(),
+                "Greška", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void dodajLog(String poruka) {
+        textAreaLog.append("[" + java.time.LocalTime.now().format(
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")) + "] " + poruka + "\n");
+    }
+
+    private void prikaziStatistiku() {
+        Controller controller = Controller.getInstance();
+        jLabelKorisnici.setText("Broj registrovanih korisnika: " + controller.getKorisnici().size());
+        jLabelPrijave.setText("Broj prijava: " + controller.getPrijave().size());
+    }
 
     /**
      * @param args the command line arguments

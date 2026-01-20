@@ -1,26 +1,439 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package logika;
 
 import domen.Korisnik;
+import domen.Prijava;
+import domen.Pozicija;
+import domen.Smena;
+import domen.StatusPrijave;
+import java.io.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
- *
+ * Glavni kontroler serverske aplikacije - biznis logika
  * @author mihajlo
  */
 public class Controller {
     private static Controller instance;
-    List<Korisnik> korisnici = new ArrayList<>();
-    private Controller(){
+    private List<Korisnik> korisnici = new ArrayList<>();
+    private List<Prijava> prijave = new ArrayList<>();
+    private Long nextPrijavaId = 1L;
+    
+    private static final String KORISNICI_FILE = "korisnici.dat";
+    private static final String PRIJAVE_FILE = "prijave.dat";
+    private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 1);
+    
+    // Email regex pattern
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+    );
+    
+    private Controller() {
+        ucitajPodatke();
     }
     
-    public static Controller getInstance(){
-        if(instance == null)
+    public static Controller getInstance() {
+        if (instance == null) {
             instance = new Controller();
+        }
         return instance;
+    }
+    
+    /**
+     * Registracija novog korisnika
+     */
+    public String registrujKorisnika(Korisnik korisnik) {
+        try {
+            // Validacija username-a
+            if (korisnik.getUsername() == null || korisnik.getUsername().trim().isEmpty()) {
+                return "Username ne može biti prazan!";
+            }
+            
+            // Provera da li username već postoji
+            if (korisnici.stream().anyMatch(k -> k.getUsername().equals(korisnik.getUsername()))) {
+                return "Username već postoji!";
+            }
+            
+            // Validacija password-a
+            if (korisnik.getPassword() == null || korisnik.getPassword().length() < 4) {
+                return "Password mora imati najmanje 4 karaktera!";
+            }
+            
+            // Validacija ostalih polja
+            if (korisnik.getIme() == null || korisnik.getIme().trim().isEmpty()) {
+                return "Ime ne može biti prazno!";
+            }
+            
+            if (korisnik.getPrezime() == null || korisnik.getPrezime().trim().isEmpty()) {
+                return "Prezime ne može biti prazno!";
+            }
+            
+            // Validacija JMBG-a
+            String greska = validirajJMBG(korisnik.getJmbg());
+            if (greska != null) {
+                return greska;
+            }
+            
+            // Validacija email-a
+            greska = validirajEmail(korisnik.getEmail());
+            if (greska != null) {
+                return greska;
+            }
+            
+            korisnici.add(korisnik);
+            sacuvajPodatke();
+            return null; // Uspeh
+            
+        } catch (Exception e) {
+            return "Greška pri registraciji: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Prijavljivanje korisnika
+     */
+    public Korisnik prijaviKorisnika(String username, String password) {
+        return korisnici.stream()
+            .filter(k -> k.getUsername().equals(username) && k.getPassword().equals(password))
+            .findFirst()
+            .orElse(null);
+    }
+    
+    /**
+     * Prijava za volontiranje
+     */
+    public String prijaviVolontera(Prijava prijava, Korisnik korisnik) {
+        try {
+            // Validacija JMBG-a i email-a
+            String greska = validirajJMBG(prijava.getJmbg());
+            if (greska != null) return greska;
+            
+            greska = validirajEmail(prijava.getEmail());
+            if (greska != null) return greska;
+            
+            // Validacija datuma
+            LocalDate datumVolontiranja = prijava.getDatumVolontiranja().toLocalDate();
+            LocalDate sutra = LocalDate.now().plusDays(1);
+            
+            if (datumVolontiranja.isBefore(sutra)) {
+                return "Datum volontiranja ne može biti pre narednog dana!";
+            }
+            
+            if (datumVolontiranja.isAfter(DATUM_FINALA)) {
+                return "Datum volontiranja ne može biti posle finala (01.02.2026)!";
+            }
+            
+            // Provera maksimalno jedna prijava po danu
+            boolean vecPostojiPrijava = prijave.stream()
+                .anyMatch(p -> p.getJmbg().equals(prijava.getJmbg()) 
+                    && p.getDatumVolontiranja().toLocalDate().equals(datumVolontiranja));
+            
+            if (vecPostojiPrijava) {
+                return "Već imate prijavu za ovaj dan!";
+            }
+            
+            // Provera ograničenja pozicija (maksimalno 2 različite)
+            if (korisnik != null) {
+                if (korisnik.getDozvoljenePozicije().size() < 2) {
+                    korisnik.getDozvoljenePozicije().add(prijava.getPozicija());
+                } else if (!korisnik.getDozvoljenePozicije().contains(prijava.getPozicija())) {
+                    return "Možete se prijaviti samo na pozicije: " + 
+                           korisnik.getDozvoljenePozicije().toString();
+                }
+            }
+            
+            // Provera ograničenja smena
+            long brojVecernjih = prijave.stream()
+                .filter(p -> p.getJmbg().equals(prijava.getJmbg()) 
+                    && p.getSmena() == Smena.VECERNJA)
+                .count();
+            
+            if (prijava.getSmena() == Smena.VECERNJA && brojVecernjih >= 3) {
+                return "Možete biti u maksimalno 3 večernje smene!";
+            }
+            
+            long brojPopodnevnih = prijave.stream()
+                .filter(p -> p.getJmbg().equals(prijava.getJmbg()) 
+                    && p.getSmena() == Smena.POPODNEVNA)
+                .count();
+            
+            if (prijava.getSmena() == Smena.POPODNEVNA && brojPopodnevnih >= 5) {
+                return "Možete biti u maksimalno 5 popodnevnih smena!";
+            }
+            
+            // Dodaj prijavu
+            prijava.setId(nextPrijavaId++);
+            prijave.add(prijava);
+            
+            // Generiši tekstualni fajl
+            generisiPotvrdu(prijava);
+            
+            sacuvajPodatke();
+            return null; // Uspeh
+            
+        } catch (Exception e) {
+            return "Greška pri prijavi: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Pregled prijava korisnika
+     */
+    public List<Prijava> pregledPrijava(String jmbg, String email) {
+        azurirajStatusePrijava();
+        
+        return prijave.stream()
+            .filter(p -> p.getJmbg().equals(jmbg) && p.getEmail().equals(email))
+            .collect(Collectors.toList());
+    }
+    
+    /**
+     * Izmena prijave
+     */
+    public String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 
+                                            Smena novaSmena, Pozicija novaPozicija, 
+                                            String jmbg) {
+        try {
+            Prijava prijava = prijave.stream()
+                .filter(p -> p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg))
+                .findFirst()
+                .orElse(null);
+            
+            if (prijava == null) {
+                return "Prijava nije pronađena!";
+            }
+            
+            // Provera da li je prijava zaključana
+            LocalDateTime sada = LocalDateTime.now();
+            long satiDoSmene = ChronoUnit.HOURS.between(sada, prijava.getDatumVolontiranja());
+            
+            if (satiDoSmene < 24) {
+                return "Prijava se ne može izmeniti, ostalo je manje od 24h do smene!";
+            }
+            
+            // Validacija novog datuma
+            if (noviDatum != null) {
+                LocalDate noviDatumDate = noviDatum.toLocalDate();
+                LocalDate sutra = LocalDate.now().plusDays(1);
+                
+                if (noviDatumDate.isBefore(sutra)) {
+                    return "Datum volontiranja ne može biti pre narednog dana!";
+                }
+                
+                if (noviDatumDate.isAfter(DATUM_FINALA)) {
+                    return "Datum volontiranja ne može biti posle finala (01.02.2026)!";
+                }
+                
+                // Provera da li već postoji prijava za novi datum
+                boolean vecPostojiPrijava = prijave.stream()
+                    .anyMatch(p -> !p.getId().equals(prijavaId) 
+                        && p.getJmbg().equals(jmbg)
+                        && p.getDatumVolontiranja().toLocalDate().equals(noviDatumDate));
+                
+                if (vecPostojiPrijava) {
+                    return "Već imate prijavu za taj dan!";
+                }
+                
+                prijava.setDatumVolontiranja(noviDatum);
+            }
+            
+            // Provera ograničenja smena
+            if (novaSmena != null && novaSmena != prijava.getSmena()) {
+                long brojVecernjih = prijave.stream()
+                    .filter(p -> !p.getId().equals(prijavaId) 
+                        && p.getJmbg().equals(jmbg)
+                        && p.getSmena() == Smena.VECERNJA)
+                    .count();
+                
+                if (novaSmena == Smena.VECERNJA && brojVecernjih >= 3) {
+                    return "Možete biti u maksimalno 3 večernje smene!";
+                }
+                
+                long brojPopodnevnih = prijave.stream()
+                    .filter(p -> !p.getId().equals(prijavaId) 
+                        && p.getJmbg().equals(jmbg)
+                        && p.getSmena() == Smena.POPODNEVNA)
+                    .count();
+                
+                if (novaSmena == Smena.POPODNEVNA && brojPopodnevnih >= 5) {
+                    return "Možete biti u maksimalno 5 popodnevnih smena!";
+                }
+                
+                prijava.setSmena(novaSmena);
+            }
+            
+            if (novaPozicija != null) {
+                prijava.setPozicija(novaPozicija);
+            }
+            
+            sacuvajPodatke();
+            return null; // Uspeh
+            
+        } catch (Exception e) {
+            return "Greška pri izmeni: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Otkazivanje prijave
+     */
+    public String otkaziPrijavu(Long prijavaId, String jmbg) {
+        try {
+            Prijava prijava = prijave.stream()
+                .filter(p -> p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg))
+                .findFirst()
+                .orElse(null);
+            
+            if (prijava == null) {
+                return "Prijava nije pronađena!";
+            }
+            
+            prijave.remove(prijava);
+            sacuvajPodatke();
+            return null; // Uspeh
+            
+        } catch (Exception e) {
+            return "Greška pri otkazivanju: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Validacija JMBG-a (13 cifara)
+     */
+    private String validirajJMBG(String jmbg) {
+        if (jmbg == null || !jmbg.matches("\\d{13}")) {
+            return "JMBG mora biti tačno 13 cifara!";
+        }
+        return null;
+    }
+    
+    /**
+     * Validacija email adrese
+     */
+    private String validirajEmail(String email) {
+        if (email == null || !EMAIL_PATTERN.matcher(email).matches()) {
+            return "Email adresa nije validna!";
+        }
+        return null;
+    }
+    
+    /**
+     * Ažuriranje statusa prijava
+     */
+    private void azurirajStatusePrijava() {
+        LocalDateTime sada = LocalDateTime.now();
+        
+        for (Prijava p : prijave) {
+            if (p.getDatumVolontiranja().isBefore(sada)) {
+                p.setStatus(StatusPrijave.ZAVRSENA);
+            } else {
+                long satiDoSmene = ChronoUnit.HOURS.between(sada, p.getDatumVolontiranja());
+                if (satiDoSmene < 24) {
+                    p.setStatus(StatusPrijave.ZAKLJUCANA);
+                } else {
+                    p.setStatus(StatusPrijave.U_OBRADI);
+                }
+            }
+        }
+    }
+    
+    /**
+     * Generisanje tekstualnog fajla sa potvrdom
+     */
+    private void generisiPotvrdu(Prijava prijava) {
+        try {
+            String fileName = "Prijava_" + prijava.getId() + "_" + 
+                             prijava.getJmbg() + ".txt";
+            
+            PrintWriter writer = new PrintWriter(new FileWriter(fileName));
+            writer.println("========================================");
+            writer.println("   POTVRDA O PRIJAVI ZA VOLONTIRANJE");
+            writer.println("   AUSTRALIAN OPEN 2026");
+            writer.println("========================================");
+            writer.println();
+            writer.println("ID Prijave: " + prijava.getId());
+            writer.println("Ime: " + prijava.getIme());
+            writer.println("Prezime: " + prijava.getPrezime());
+            writer.println("JMBG: " + prijava.getJmbg());
+            writer.println("Email: " + prijava.getEmail());
+            writer.println("Datum volontiranja: " + 
+                          prijava.getDatumVolontiranja().toLocalDate());
+            writer.println("Smena: " + prijava.getSmena());
+            writer.println("Pozicija: " + prijava.getPozicija());
+            writer.println("Datum prijave: " + prijava.getDatumPrijave());
+            writer.println();
+            writer.println("========================================");
+            writer.close();
+            
+        } catch (IOException e) {
+            System.err.println("Greška pri generisanju potvrde: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Čuvanje podataka u fajlove
+     */
+    private void sacuvajPodatke() {
+        try {
+            // Čuvanje korisnika
+            ObjectOutputStream oos = new ObjectOutputStream(
+                new FileOutputStream(KORISNICI_FILE));
+            oos.writeObject(korisnici);
+            oos.close();
+            
+            // Čuvanje prijava
+            oos = new ObjectOutputStream(new FileOutputStream(PRIJAVE_FILE));
+            oos.writeObject(prijave);
+            oos.writeObject(nextPrijavaId);
+            oos.close();
+            
+        } catch (IOException e) {
+            System.err.println("Greška pri čuvanju podataka: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Učitavanje podataka iz fajlova
+     */
+    @SuppressWarnings("unchecked")
+    private void ucitajPodatke() {
+        try {
+            // Učitavanje korisnika
+            File file = new File(KORISNICI_FILE);
+            if (file.exists()) {
+                ObjectInputStream ois = new ObjectInputStream(
+                    new FileInputStream(file));
+                korisnici = (List<Korisnik>) ois.readObject();
+                ois.close();
+            }
+            
+            // Učitavanje prijava
+            file = new File(PRIJAVE_FILE);
+            if (file.exists()) {
+                ObjectInputStream ois = new ObjectInputStream(
+                    new FileInputStream(file));
+                prijave = (List<Prijava>) ois.readObject();
+                nextPrijavaId = (Long) ois.readObject();
+                ois.close();
+            }
+            
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Greška pri učitavanju podataka: " + e.getMessage());
+        }
+    }
+    
+    public List<Korisnik> getKorisnici() {
+        return korisnici;
+    }
+    
+    public List<Prijava> getPrijave() {
+        return prijave;
     }
 }

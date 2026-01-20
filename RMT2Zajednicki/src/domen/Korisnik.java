@@ -4,41 +4,68 @@
  */
 package domen;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
- *
+ * Klasa koja predstavlja korisnika sistema
  * @author mihajlo
  */
-public class Korisnik {
+public class Korisnik implements Serializable {
     private String username;
     private String password;
     private String ime;
     private String prezime;
     private String jmbg;
     private String email;
-    private LocalDateTime datumVolontiranja;
-    private Smena smena;
-    private Pozicija pozicija;
+    private LocalDateTime datumRegistracije;
+    private List<Prijava> prijave;
+    private Set<Pozicija> dozvoljenePozicije; // Maksimalno 2 različite pozicije
 
-    public Korisnik(String username, String password, String ime, String prezime, String jmbg, String email, LocalDateTime datumVolontiranja, Smena smena, Pozicija pozicija) {
+    public Korisnik() {
+        this.prijave = new ArrayList<>();
+        this.dozvoljenePozicije = new HashSet<>();
+        this.datumRegistracije = LocalDateTime.now();
+    }
+
+    public Korisnik(String username, String password, String ime, String prezime, String jmbg, String email) {
         this.username = username;
         this.password = password;
         this.ime = ime;
         this.prezime = prezime;
         this.jmbg = jmbg;
         this.email = email;
-        this.datumVolontiranja = datumVolontiranja;
-        this.smena = smena;
-        this.pozicija = pozicija;
+        this.prijave = new ArrayList<>();
+        this.dozvoljenePozicije = new HashSet<>();
+        this.datumRegistracije = LocalDateTime.now();
     }
 
-    public Pozicija getPozicija() {
-        return pozicija;
+    public List<Prijava> getPrijave() {
+        return prijave;
     }
 
-    public void setPozicija(Pozicija pozicija) {
-        this.pozicija = pozicija;
+    public void setPrijave(List<Prijava> prijave) {
+        this.prijave = prijave;
+    }
+
+    public Set<Pozicija> getDozvoljenePozicije() {
+        return dozvoljenePozicije;
+    }
+
+    public void setDozvoljenePozicije(Set<Pozicija> dozvoljenePozicije) {
+        this.dozvoljenePozicije = dozvoljenePozicije;
+    }
+
+    public LocalDateTime getDatumRegistracije() {
+        return datumRegistracije;
+    }
+
+    public void setDatumRegistracije(LocalDateTime datumRegistracije) {
+        this.datumRegistracije = datumRegistracije;
     }
 
     public String getUsername() {
@@ -89,21 +116,14 @@ public class Korisnik {
         this.email = email;
     }
 
-    public LocalDateTime getDatumVolontiranja() {
-        return datumVolontiranja;
+    @Override
+    public String toString() {
+        return "Korisnik{" +
+                "username='" + username + '\'' +
+                ", ime='" + ime + '\'' +
+                ", prezime='" + prezime + '\'' +
+                ", jmbg='" + jmbg + '\'' +
+                ", email='" + email + '\'' +
+                '}';
     }
-
-    public void setDatumVolontiranja(LocalDateTime datumVolontiranja) {
-        this.datumVolontiranja = datumVolontiranja;
-    }
-
-    public Smena getSmena() {
-        return smena;
-    }
-
-    public void setSmena(Smena smena) {
-        this.smena = smena;
-    }
-    
-    
 }

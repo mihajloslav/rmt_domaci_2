@@ -5,9 +5,15 @@
 package operacije;
 
 /**
- *
+ * Operacije koje server podržava
  * @author mihajlo
  */
 public enum Operacije {
-    LOGIN;
+    LOGIN,                  // Prijavljivanje korisnika
+    REGISTER,               // Registracija novog korisnika
+    PRIJAVA_VOLONTERA,      // Prijava za volontiranje
+    PREGLED_PRIJAVA,        // Pregled svih prijava korisnika
+    IZMENA_PRIJAVE,         // Izmena postojeće prijave
+    OTKAZIVANJE_PRIJAVE,    // Otkazivanje prijave
+    LOGOUT                  // Odjavljivanje korisnika
 }
