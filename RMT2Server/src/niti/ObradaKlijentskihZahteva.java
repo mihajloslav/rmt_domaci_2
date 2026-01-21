@@ -19,8 +19,10 @@ import transfer.ServerskiOdgovor;
 import operacije.Operacije;
 
 /**
- * Nit za obradu zahteva jednog klijenta
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
 public class ObradaKlijentskihZahteva extends Thread {
     private Socket socket;
@@ -34,7 +36,6 @@ public class ObradaKlijentskihZahteva extends Thread {
     @Override
     public void run() {
         try {
-            // Pošalji poruku o uspešnom povezivanju
             posaljiOdgovor(new ServerskiOdgovor(true, 
                 "Uspešno ste se povezali na server Australian Open 2026!"));
             
@@ -62,9 +63,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Obrada klijentskog zahteva
-     */
     private ServerskiOdgovor obradiZahtev(KlijentskiZahtev zahtev) {
         try {
             Controller controller = Controller.getInstance();
@@ -101,9 +99,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Registracija novog korisnika
-     */
     private ServerskiOdgovor obradiRegistraciju(KlijentskiZahtev zahtev, Controller controller) {
         Korisnik korisnik = (Korisnik) zahtev.getParametar();
         String greska = controller.registrujKorisnika(korisnik);
@@ -115,10 +110,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Login korisnika
-     */
-    @SuppressWarnings("unchecked")
     private ServerskiOdgovor obradiLogin(KlijentskiZahtev zahtev, Controller controller) {
         Map<String, String> kredencijali = (Map<String, String>) zahtev.getParametar();
         String username = kredencijali.get("username");
@@ -133,10 +124,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Prijava za volontiranje
-     */
-    @SuppressWarnings("unchecked")
     private ServerskiOdgovor obradiPrijavuVolontera(KlijentskiZahtev zahtev, Controller controller) {
         if (zahtev.getParametar() instanceof Prijava) {
             // Neprijavljeni korisnik - unosi sve podatke
@@ -189,21 +176,10 @@ public class ObradaKlijentskihZahteva extends Thread {
                 ulogovaniKorisnik.getEmail());
             
             return new ServerskiOdgovor(prijave, "Lista prijava");
-        } else {
-            // Neprijavljeni korisnik - unosi JMBG i email
-            Map<String, String> podaci = (Map<String, String>) zahtev.getParametar();
-            String jmbg = podaci.get("jmbg");
-            String email = podaci.get("email");
-            
-            List<Prijava> prijave = controller.pregledPrijava(jmbg, email);
-            return new ServerskiOdgovor(prijave, "Lista prijava");
         }
+        return new ServerskiOdgovor(null, "GREŠKA");
     }
     
-    /**
-     * Izmena prijave
-     */
-    @SuppressWarnings("unchecked")
     private ServerskiOdgovor obradiIzmenuPrijave(KlijentskiZahtev zahtev, Controller controller) {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         
@@ -213,14 +189,11 @@ public class ObradaKlijentskihZahteva extends Thread {
         Pozicija novaPozicija = (Pozicija) podaci.get("pozicija");
         String jmbg;
         
+        String greska = null;
         if (ulogovaniKorisnik != null) {
             jmbg = ulogovaniKorisnik.getJmbg();
-        } else {
-            jmbg = (String) podaci.get("jmbg");
+            greska = controller.izmeniPrijavu(prijavaId, noviDatum, novaSmena, novaPozicija, jmbg);
         }
-        
-        String greska = controller.izmeniPrijavu(prijavaId, noviDatum, novaSmena, novaPozicija, jmbg);
-        
         if (greska == null) {
             return new ServerskiOdgovor(true, "Prijava uspešno izmenjena!");
         } else {
@@ -228,10 +201,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Otkazivanje prijave
-     */
-    @SuppressWarnings("unchecked")
     private ServerskiOdgovor obradiOtkazivanje(KlijentskiZahtev zahtev, Controller controller) {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         

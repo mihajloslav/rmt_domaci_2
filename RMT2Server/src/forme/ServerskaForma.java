@@ -1,28 +1,32 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
 package forme;
 
+import java.awt.Color;
+import javax.swing.JOptionPane;
 import logika.Controller;
+import niti.OsveziStatistiku;
 import niti.PokreniServer;
-import javax.swing.*;
-import java.awt.*;
 
 /**
- * Glavna forma servera za upravljanje serverom
+ *
  * @author mihajlo
  */
 public class ServerskaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ServerskaForma.class.getName());
     private PokreniServer server;
-    private JTextArea textAreaLog;
-
+    private OsveziStatistiku os;
     /**
      * Creates new form ServerskaForma
      */
     public ServerskaForma() {
         initComponents();
-        setTitle("Australian Open 2026 - Server");
         setLocationRelativeTo(null);
-        prikaziStatistiku();
+        os = new OsveziStatistiku(this);
+        os.start();
     }
 
     /**
@@ -34,33 +38,83 @@ public class ServerskaForma extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jLabelStatus = new javax.swing.JLabel();
+        jLabelKorisnici = new javax.swing.JLabel();
+        jLabelPrijave = new javax.swing.JLabel();
         jButtonPokreni = new javax.swing.JButton();
+        jButtonZaustavi = new javax.swing.JButton();
+        jLabelPrijavljeni = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
+        jLabel1.setFont(new java.awt.Font("Adwaita Sans", 0, 24)); // NOI18N
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Australian Open 2026 - Server");
+
+        jLabelStatus.setFont(new java.awt.Font("Adwaita Sans", 1, 15)); // NOI18N
+        jLabelStatus.setForeground(new java.awt.Color(255, 0, 0));
+        jLabelStatus.setText("Status: Server je zaustavljen");
+
+        jLabelKorisnici.setText("Broj registrovanih korisnika:");
+
+        jLabelPrijave.setText("Broj prijava:");
+
         jButtonPokreni.setText("POKRENI SERVER");
         jButtonPokreni.addActionListener(this::jButtonPokreniActionPerformed);
+
+        jButtonZaustavi.setText("ZAUSTAVI SERVER");
+        jButtonZaustavi.addActionListener(this::jButtonZaustaviActionPerformed);
+
+        jLabelPrijavljeni.setText("Broj trenutno prijavljenih korisnika:");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(235, 235, 235)
-                .addComponent(jButtonPokreni)
-                .addContainerGap(228, Short.MAX_VALUE))
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jButtonPokreni, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 388, Short.MAX_VALUE)
+                    .addComponent(jButtonZaustavi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabelStatus)
+                            .addComponent(jLabelKorisnici)
+                            .addComponent(jLabelPrijave)
+                            .addComponent(jLabelPrijavljeni))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(99, 99, 99)
-                .addComponent(jButtonPokreni)
-                .addContainerGap(289, Short.MAX_VALUE))
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addComponent(jLabelStatus)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabelKorisnici)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabelPrijave)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabelPrijavljeni)
+                .addGap(18, 18, 18)
+                .addComponent(jButtonPokreni, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jButtonZaustavi, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
+    public void prikaziStatistiku() {
+        Controller controller = Controller.getInstance();
+        jLabelKorisnici.setText("Broj registrovanih korisnika: " + controller.getKorisnici().size());
+        jLabelPrijave.setText("Broj prijava: " + controller.getPrijave().size());
+        jLabelPrijavljeni.setText(server == null ? "Broj trenutno prijavljenih korisnika: 0" : "Broj trenutno prijavljenih korisnika: " + server.getKlijenti().size());
+    }
     private void jButtonPokreniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPokreniActionPerformed
         try {
             server = new PokreniServer();
@@ -71,18 +125,16 @@ public class ServerskaForma extends javax.swing.JFrame {
             jLabelStatus.setText("Status: Server je pokrenut na portu 9000");
             jLabelStatus.setForeground(Color.GREEN);
             
-            dodajLog("Server je uspešno pokrenut!");
             prikaziStatistiku();
             
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, 
                 "Greška pri pokretanju servera: " + e.getMessage(),
                 "Greška", JOptionPane.ERROR_MESSAGE);
-            dodajLog("GREŠKA: " + e.getMessage());
         }
     }//GEN-LAST:event_jButtonPokreniActionPerformed
 
-    private void jButtonZaustaviActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButtonZaustaviActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonZaustaviActionPerformed
         try {
             if (server != null) {
                 server.zatvoriServer();
@@ -94,25 +146,12 @@ public class ServerskaForma extends javax.swing.JFrame {
             jLabelStatus.setText("Status: Server je zaustavljen");
             jLabelStatus.setForeground(Color.RED);
             
-            dodajLog("Server je zaustavljen!");
-            
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, 
                 "Greška pri zaustavljanju servera: " + e.getMessage(),
                 "Greška", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private void dodajLog(String poruka) {
-        textAreaLog.append("[" + java.time.LocalTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")) + "] " + poruka + "\n");
-    }
-
-    private void prikaziStatistiku() {
-        Controller controller = Controller.getInstance();
-        jLabelKorisnici.setText("Broj registrovanih korisnika: " + controller.getKorisnici().size());
-        jLabelPrijave.setText("Broj prijava: " + controller.getPrijave().size());
-    }
+    }//GEN-LAST:event_jButtonZaustaviActionPerformed
 
     /**
      * @param args the command line arguments
@@ -141,5 +180,11 @@ public class ServerskaForma extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButtonPokreni;
+    private javax.swing.JButton jButtonZaustavi;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabelKorisnici;
+    private javax.swing.JLabel jLabelPrijave;
+    private javax.swing.JLabel jLabelPrijavljeni;
+    private javax.swing.JLabel jLabelStatus;
     // End of variables declaration//GEN-END:variables
 }

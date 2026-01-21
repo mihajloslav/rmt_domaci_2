@@ -1,182 +1,139 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
 package forme;
 
-import domen.*;
-import komunikacija.Komunikacija;
-import operacije.Operacije;
-import transfer.KlijentskiZahtev;
-import transfer.ServerskiOdgovor;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.awt.event.ActionEvent;
+import domen.Korisnik;
+import domen.Prijava;
+import domen.StatusPrijave;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.swing.JOptionPane;
+import komunikacija.Komunikacija;
+import model.ModelTabelePrijava;
+import operacije.Operacije;
+import transfer.KlijentskiZahtev;
+import transfer.ServerskiOdgovor;
 
 /**
- * Forma za pregled prijava korisnika
+ *
+ * @author mihajlo
  */
-public class PregledPrijavaForma extends JFrame {
-    private Korisnik ulogovaniKorisnik;
-    private JTable tablePrijave;
-    private DefaultTableModel tableModel;
-    private JButton btnIzmeni;
-    private JButton btnOtkazi;
-    private JButton btnOsvezi;
-    private JButton btnZatvori;
-    private JTextField txtJMBG;
-    private JTextField txtEmail;
-    private JButton btnPretrazi;
+public class PregledPrijavaForma extends javax.swing.JFrame {
     
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PregledPrijavaForma.class.getName());
+    private Korisnik ulogovaniKorisnik;
+
+    /**
+     * Creates new form PregledPrijavaForma
+     */
     public PregledPrijavaForma(Korisnik korisnik) {
         this.ulogovaniKorisnik = korisnik;
         initComponents();
-        setTitle("Pregled prijava");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         ucitajPrijave();
     }
-    
-    private void initComponents() {
-        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        // Gornji panel
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblNaslov = new JLabel("PREGLED PRIJAVA");
-        lblNaslov.setFont(new Font("Arial", Font.BOLD, 18));
-        lblNaslov.setHorizontalAlignment(SwingConstants.CENTER);
-        topPanel.add(lblNaslov, BorderLayout.NORTH);
-        
-        // Ako je gost, treba panel za unos JMBG i email
-        if (ulogovaniKorisnik == null) {
-            JPanel searchPanel = new JPanel(new FlowLayout());
-            searchPanel.add(new JLabel("JMBG:"));
-            txtJMBG = new JTextField(15);
-            searchPanel.add(txtJMBG);
-            searchPanel.add(new JLabel("Email:"));
-            txtEmail = new JTextField(20);
-            searchPanel.add(txtEmail);
-            btnPretrazi = new JButton("Pretraži");
-            btnPretrazi.addActionListener(this::btnPretraziActionPerformed);
-            searchPanel.add(btnPretrazi);
-            topPanel.add(searchPanel, BorderLayout.SOUTH);
-        }
-        
-        mainPanel.add(topPanel, BorderLayout.NORTH);
-        
-        // Tabela
-        String[] kolone = {"ID", "Ime", "Prezime", "Datum", "Smena", "Pozicija", "Status"};
-        tableModel = new DefaultTableModel(kolone, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        
-        tablePrijave = new JTable(tableModel);
-        tablePrijave.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane scrollPane = new JScrollPane(tablePrijave);
-        scrollPane.setPreferredSize(new Dimension(800, 400));
-        mainPanel.add(scrollPane, BorderLayout.CENTER);
-        
-        // Donji panel sa dugmićima
-        JPanel buttonPanel = new JPanel(new FlowLayout());
-        
-        btnIzmeni = new JButton("Izmeni prijavu");
-        btnIzmeni.addActionListener(this::btnIzmeniActionPerformed);
-        buttonPanel.add(btnIzmeni);
-        
-        btnOtkazi = new JButton("Otkaži prijavu");
-        btnOtkazi.addActionListener(this::btnOtkaziActionPerformed);
-        buttonPanel.add(btnOtkazi);
-        
-        btnOsvezi = new JButton("Osveži");
-        btnOsvezi.addActionListener(evt -> ucitajPrijave());
-        buttonPanel.add(btnOsvezi);
-        
-        btnZatvori = new JButton("Zatvori");
-        btnZatvori.addActionListener(evt -> dispose());
-        buttonPanel.add(btnZatvori);
-        
-        mainPanel.add(buttonPanel, BorderLayout.SOUTH);
-        
-        add(mainPanel);
-        pack();
-    }
-    
-    private void btnPretraziActionPerformed(ActionEvent evt) {
-        ucitajPrijave();
-    }
-    
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
     @SuppressWarnings("unchecked")
-    public void ucitajPrijave() {
-        try {
-            Komunikacija kom = Komunikacija.getInstance();
-            KlijentskiZahtev zahtev;
-            
-            if (ulogovaniKorisnik != null) {
-                // Ulogovani korisnik
-                zahtev = new KlijentskiZahtev(Operacije.PREGLED_PRIJAVA, null);
-            } else {
-                // Gost - unosi JMBG i email
-                String jmbg = txtJMBG.getText().trim();
-                String email = txtEmail.getText().trim();
-                
-                if (jmbg.isEmpty() || email.isEmpty()) {
-                    JOptionPane.showMessageDialog(this,
-                        "Unesite JMBG i email!",
-                        "Upozorenje", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                
-                Map<String, String> podaci = new HashMap<>();
-                podaci.put("jmbg", jmbg);
-                podaci.put("email", email);
-                
-                zahtev = new KlijentskiZahtev(Operacije.PREGLED_PRIJAVA, podaci);
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTablePrijave = new javax.swing.JTable();
+        jButtonIzmeni = new javax.swing.JButton();
+        jButtonOtkazi = new javax.swing.JButton();
+        jButtonOsvezi = new javax.swing.JButton();
+        jButtonZatvori = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Australian Open 2026 - Pregled Prijava");
+
+        jLabel1.setFont(new java.awt.Font("Adwaita Sans", 0, 24)); // NOI18N
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("PREGLED PRIJAVA");
+
+        jTablePrijave.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
             }
-            
-            kom.posaljiZahtev(zahtev);
-            ServerskiOdgovor odgovor = kom.primiOdgovor();
-            
-            if (odgovor.getOdgovor() != null) {
-                List<Prijava> prijave = (List<Prijava>) odgovor.getOdgovor();
-                prikaziPrijave(prijave);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                    odgovor.getPoruka(),
-                    "Greška", JOptionPane.ERROR_MESSAGE);
-            }
-            
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this,
-                "Greška: " + e.getMessage(),
-                "Greška", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-    
-    private void prikaziPrijave(List<Prijava> prijave) {
-        tableModel.setRowCount(0);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        
-        for (Prijava p : prijave) {
-            Object[] red = {
-                p.getId(),
-                p.getIme(),
-                p.getPrezime(),
-                p.getDatumVolontiranja().format(formatter),
-                p.getSmena(),
-                p.getPozicija(),
-                p.getStatus()
-            };
-            tableModel.addRow(red);
-        }
-    }
-    
-    private void btnIzmeniActionPerformed(ActionEvent evt) {
-        int selectedRow = tablePrijave.getSelectedRow();
+        ));
+        jScrollPane1.setViewportView(jTablePrijave);
+
+        jButtonIzmeni.setText("Izmeni prijavu");
+        jButtonIzmeni.addActionListener(this::jButtonIzmeniActionPerformed);
+
+        jButtonOtkazi.setText("Otkaži prijavu");
+        jButtonOtkazi.addActionListener(this::jButtonOtkaziActionPerformed);
+
+        jButtonOsvezi.setText("Osveži");
+        jButtonOsvezi.addActionListener(this::jButtonOsveziActionPerformed);
+
+        jButtonZatvori.setText("Zatvori");
+        jButtonZatvori.addActionListener(this::jButtonZatvoriActionPerformed);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jButtonIzmeni, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButtonOtkazi, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButtonOsvezi, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButtonZatvori, javax.swing.GroupLayout.DEFAULT_SIZE, 144, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 316, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(34, 34, 34)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButtonIzmeni, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonOtkazi, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonOsvezi, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButtonZatvori, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(26, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jButtonOsveziActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOsveziActionPerformed
+        ucitajPrijave();
+    }//GEN-LAST:event_jButtonOsveziActionPerformed
+
+    private void jButtonZatvoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonZatvoriActionPerformed
+        this.dispose();
+    }//GEN-LAST:event_jButtonZatvoriActionPerformed
+
+    private void jButtonIzmeniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonIzmeniActionPerformed
+        int selectedRow = jTablePrijave.getSelectedRow();
         
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,
@@ -185,8 +142,8 @@ public class PregledPrijavaForma extends JFrame {
             return;
         }
         
-        Long prijavaId = (Long) tableModel.getValueAt(selectedRow, 0);
-        StatusPrijave status = (StatusPrijave) tableModel.getValueAt(selectedRow, 6);
+        Long prijavaId = (Long) jTablePrijave.getValueAt(selectedRow, 0);
+        StatusPrijave status = (StatusPrijave) jTablePrijave.getValueAt(selectedRow, 6);
         
         if (status == StatusPrijave.ZAKLJUCANA) {
             JOptionPane.showMessageDialog(this,
@@ -204,10 +161,10 @@ public class PregledPrijavaForma extends JFrame {
         
         IzmenaForma forma = new IzmenaForma(prijavaId, ulogovaniKorisnik, this);
         forma.setVisible(true);
-    }
-    
-    private void btnOtkaziActionPerformed(ActionEvent evt) {
-        int selectedRow = tablePrijave.getSelectedRow();
+    }//GEN-LAST:event_jButtonIzmeniActionPerformed
+
+    private void jButtonOtkaziActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOtkaziActionPerformed
+        int selectedRow = jTablePrijave.getSelectedRow();
         
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,
@@ -216,7 +173,7 @@ public class PregledPrijavaForma extends JFrame {
             return;
         }
         
-        Long prijavaId = (Long) tableModel.getValueAt(selectedRow, 0);
+        Long prijavaId = (Long) jTablePrijave.getValueAt(selectedRow, 0);
         
         int potvrda = JOptionPane.showConfirmDialog(this,
             "Da li ste sigurni da želite da otkažete prijavu?",
@@ -227,12 +184,6 @@ public class PregledPrijavaForma extends JFrame {
                 Komunikacija kom = Komunikacija.getInstance();
                 Map<String, Object> podaci = new HashMap<>();
                 podaci.put("prijavaId", prijavaId);
-                
-                if (ulogovaniKorisnik == null) {
-                    // Gost - mora da pošalje JMBG
-                    String jmbg = txtJMBG.getText().trim();
-                    podaci.put("jmbg", jmbg);
-                }
                 
                 KlijentskiZahtev zahtev = new KlijentskiZahtev(Operacije.OTKAZIVANJE_PRIJAVE, podaci);
                 kom.posaljiZahtev(zahtev);
@@ -254,5 +205,72 @@ public class PregledPrijavaForma extends JFrame {
                     "Greška", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }//GEN-LAST:event_jButtonOtkaziActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    //public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        /*try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }*/
+        //</editor-fold>
+
+        /* Create and display the form */
+        //java.awt.EventQueue.invokeLater(() -> new PregledPrijavaForma().setVisible(true));
+    //}
+    public void ucitajPrijave() {
+        try {
+            Komunikacija kom = Komunikacija.getInstance();
+            KlijentskiZahtev zahtev;
+            
+            if (ulogovaniKorisnik != null) {
+                zahtev = new KlijentskiZahtev(Operacije.PREGLED_PRIJAVA, null);
+                kom.posaljiZahtev(zahtev);
+            }
+            
+
+            ServerskiOdgovor odgovor = kom.primiOdgovor();
+            
+            if (odgovor.getOdgovor() != null) {
+                List<Prijava> prijave = (List<Prijava>) odgovor.getOdgovor();
+                prikaziPrijave(prijave);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                    odgovor.getPoruka(),
+                    "Greška", JOptionPane.ERROR_MESSAGE);
+            }
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                "Greška: " + e.getMessage(),
+                "Greška", JOptionPane.ERROR_MESSAGE);
+        }
     }
+    
+    private void prikaziPrijave(List<Prijava> prijave) {
+        ModelTabelePrijava mtp = new ModelTabelePrijava(prijave);
+        jTablePrijave.setModel(mtp);
+    }
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButtonIzmeni;
+    private javax.swing.JButton jButtonOsvezi;
+    private javax.swing.JButton jButtonOtkazi;
+    private javax.swing.JButton jButtonZatvori;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTablePrijave;
+    // End of variables declaration//GEN-END:variables
 }

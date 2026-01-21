@@ -7,8 +7,10 @@ package transfer;
 import java.io.Serializable;
 
 /**
- *
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
 public class ServerskiOdgovor implements Serializable{
     private Object odgovor;

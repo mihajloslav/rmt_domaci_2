@@ -1,3 +1,4 @@
+
 package logika;
 
 import domen.Korisnik;
@@ -10,11 +11,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Glavni kontroler serverske aplikacije - biznis logika
@@ -57,8 +55,10 @@ public class Controller {
             }
             
             // Provera da li username već postoji
-            if (korisnici.stream().anyMatch(k -> k.getUsername().equals(korisnik.getUsername()))) {
-                return "Username već postoji!";
+            for (Korisnik k : korisnici) {
+                if (k.getUsername().equals(korisnik.getUsername())) {
+                    return "Username već postoji!";
+                }
             }
             
             // Validacija password-a
@@ -100,10 +100,12 @@ public class Controller {
      * Prijavljivanje korisnika
      */
     public Korisnik prijaviKorisnika(String username, String password) {
-        return korisnici.stream()
-            .filter(k -> k.getUsername().equals(username) && k.getPassword().equals(password))
-            .findFirst()
-            .orElse(null);
+        for (Korisnik k : korisnici) {
+            if (k.getUsername().equals(username) && k.getPassword().equals(password)) {
+                return k;
+            }
+        }
+        return null;
     }
     
     /**
@@ -131,12 +133,11 @@ public class Controller {
             }
             
             // Provera maksimalno jedna prijava po danu
-            boolean vecPostojiPrijava = prijave.stream()
-                .anyMatch(p -> p.getJmbg().equals(prijava.getJmbg()) 
-                    && p.getDatumVolontiranja().toLocalDate().equals(datumVolontiranja));
-            
-            if (vecPostojiPrijava) {
-                return "Već imate prijavu za ovaj dan!";
+            for (Prijava p : prijave) {
+                if (p.getJmbg().equals(prijava.getJmbg()) 
+                    && p.getDatumVolontiranja().toLocalDate().equals(datumVolontiranja)) {
+                    return "Već imate prijavu za ovaj dan!";
+                }
             }
             
             // Provera ograničenja pozicija (maksimalno 2 različite)
@@ -150,19 +151,23 @@ public class Controller {
             }
             
             // Provera ograničenja smena
-            long brojVecernjih = prijave.stream()
-                .filter(p -> p.getJmbg().equals(prijava.getJmbg()) 
-                    && p.getSmena() == Smena.VECERNJA)
-                .count();
+            int brojVecernjih = 0;
+            for (Prijava p : prijave) {
+                if (p.getJmbg().equals(prijava.getJmbg()) && p.getSmena() == Smena.VECERNJA) {
+                    brojVecernjih++;
+                }
+            }
             
             if (prijava.getSmena() == Smena.VECERNJA && brojVecernjih >= 3) {
                 return "Možete biti u maksimalno 3 večernje smene!";
             }
             
-            long brojPopodnevnih = prijave.stream()
-                .filter(p -> p.getJmbg().equals(prijava.getJmbg()) 
-                    && p.getSmena() == Smena.POPODNEVNA)
-                .count();
+            int brojPopodnevnih = 0;
+            for (Prijava p : prijave) {
+                if (p.getJmbg().equals(prijava.getJmbg()) && p.getSmena() == Smena.POPODNEVNA) {
+                    brojPopodnevnih++;
+                }
+            }
             
             if (prijava.getSmena() == Smena.POPODNEVNA && brojPopodnevnih >= 5) {
                 return "Možete biti u maksimalno 5 popodnevnih smena!";
@@ -189,9 +194,13 @@ public class Controller {
     public List<Prijava> pregledPrijava(String jmbg, String email) {
         azurirajStatusePrijava();
         
-        return prijave.stream()
-            .filter(p -> p.getJmbg().equals(jmbg) && p.getEmail().equals(email))
-            .collect(Collectors.toList());
+        List<Prijava> rezultat = new ArrayList<>();
+        for (Prijava p : prijave) {
+            if (p.getJmbg().equals(jmbg) && p.getEmail().equals(email)) {
+                rezultat.add(p);
+            }
+        }
+        return rezultat;
     }
     
     /**
@@ -201,10 +210,13 @@ public class Controller {
                                             Smena novaSmena, Pozicija novaPozicija, 
                                             String jmbg) {
         try {
-            Prijava prijava = prijave.stream()
-                .filter(p -> p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg))
-                .findFirst()
-                .orElse(null);
+            Prijava prijava = null;
+            for (Prijava p : prijave) {
+                if (p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg)) {
+                    prijava = p;
+                    break;
+                }
+            }
             
             if (prijava == null) {
                 return "Prijava nije pronađena!";
@@ -232,13 +244,12 @@ public class Controller {
                 }
                 
                 // Provera da li već postoji prijava za novi datum
-                boolean vecPostojiPrijava = prijave.stream()
-                    .anyMatch(p -> !p.getId().equals(prijavaId) 
+                for (Prijava p : prijave) {
+                    if (!p.getId().equals(prijavaId) 
                         && p.getJmbg().equals(jmbg)
-                        && p.getDatumVolontiranja().toLocalDate().equals(noviDatumDate));
-                
-                if (vecPostojiPrijava) {
-                    return "Već imate prijavu za taj dan!";
+                        && p.getDatumVolontiranja().toLocalDate().equals(noviDatumDate)) {
+                        return "Već imate prijavu za taj dan!";
+                    }
                 }
                 
                 prijava.setDatumVolontiranja(noviDatum);
@@ -246,21 +257,27 @@ public class Controller {
             
             // Provera ograničenja smena
             if (novaSmena != null && novaSmena != prijava.getSmena()) {
-                long brojVecernjih = prijave.stream()
-                    .filter(p -> !p.getId().equals(prijavaId) 
+                int brojVecernjih = 0;
+                for (Prijava p : prijave) {
+                    if (!p.getId().equals(prijavaId) 
                         && p.getJmbg().equals(jmbg)
-                        && p.getSmena() == Smena.VECERNJA)
-                    .count();
+                        && p.getSmena() == Smena.VECERNJA) {
+                        brojVecernjih++;
+                    }
+                }
                 
                 if (novaSmena == Smena.VECERNJA && brojVecernjih >= 3) {
                     return "Možete biti u maksimalno 3 večernje smene!";
                 }
                 
-                long brojPopodnevnih = prijave.stream()
-                    .filter(p -> !p.getId().equals(prijavaId) 
+                int brojPopodnevnih = 0;
+                for (Prijava p : prijave) {
+                    if (!p.getId().equals(prijavaId) 
                         && p.getJmbg().equals(jmbg)
-                        && p.getSmena() == Smena.POPODNEVNA)
-                    .count();
+                        && p.getSmena() == Smena.POPODNEVNA) {
+                        brojPopodnevnih++;
+                    }
+                }
                 
                 if (novaSmena == Smena.POPODNEVNA && brojPopodnevnih >= 5) {
                     return "Možete biti u maksimalno 5 popodnevnih smena!";
@@ -281,15 +298,15 @@ public class Controller {
         }
     }
     
-    /**
-     * Otkazivanje prijave
-     */
     public String otkaziPrijavu(Long prijavaId, String jmbg) {
         try {
-            Prijava prijava = prijave.stream()
-                .filter(p -> p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg))
-                .findFirst()
-                .orElse(null);
+            Prijava prijava = null;
+            for (Prijava p : prijave) {
+                if (p.getId().equals(prijavaId) && p.getJmbg().equals(jmbg)) {
+                    prijava = p;
+                    break;
+                }
+            }
             
             if (prijava == null) {
                 return "Prijava nije pronađena!";
@@ -304,9 +321,6 @@ public class Controller {
         }
     }
     
-    /**
-     * Validacija JMBG-a (13 cifara)
-     */
     private String validirajJMBG(String jmbg) {
         if (jmbg == null || !jmbg.matches("\\d{13}")) {
             return "JMBG mora biti tačno 13 cifara!";
@@ -314,9 +328,7 @@ public class Controller {
         return null;
     }
     
-    /**
-     * Validacija email adrese
-     */
+
     private String validirajEmail(String email) {
         if (email == null || !EMAIL_PATTERN.matcher(email).matches()) {
             return "Email adresa nije validna!";
@@ -324,9 +336,6 @@ public class Controller {
         return null;
     }
     
-    /**
-     * Ažuriranje statusa prijava
-     */
     private void azurirajStatusePrijava() {
         LocalDateTime sada = LocalDateTime.now();
         
@@ -344,9 +353,6 @@ public class Controller {
         }
     }
     
-    /**
-     * Generisanje tekstualnog fajla sa potvrdom
-     */
     private void generisiPotvrdu(Prijava prijava) {
         try {
             String fileName = "Prijava_" + prijava.getId() + "_" + 
@@ -377,18 +383,13 @@ public class Controller {
         }
     }
     
-    /**
-     * Čuvanje podataka u fajlove
-     */
     private void sacuvajPodatke() {
         try {
-            // Čuvanje korisnika
             ObjectOutputStream oos = new ObjectOutputStream(
                 new FileOutputStream(KORISNICI_FILE));
             oos.writeObject(korisnici);
             oos.close();
             
-            // Čuvanje prijava
             oos = new ObjectOutputStream(new FileOutputStream(PRIJAVE_FILE));
             oos.writeObject(prijave);
             oos.writeObject(nextPrijavaId);
@@ -399,13 +400,8 @@ public class Controller {
         }
     }
     
-    /**
-     * Učitavanje podataka iz fajlova
-     */
-    @SuppressWarnings("unchecked")
     private void ucitajPodatke() {
         try {
-            // Učitavanje korisnika
             File file = new File(KORISNICI_FILE);
             if (file.exists()) {
                 ObjectInputStream ois = new ObjectInputStream(

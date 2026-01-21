@@ -9,8 +9,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Nit za pokretanje servera i prihvatanje klijenata
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
 public class PokreniServer extends Thread {
     private boolean kraj = false;
@@ -51,18 +53,14 @@ public class PokreniServer extends Thread {
         }
     }
     
-    /**
-     * Zatvara server i sve klijente
-     */
     public void zatvoriServer() {
         kraj = true;
         
-        // Zatvori sve klijentske konekcije
+        
         for (ObradaKlijentskihZahteva klijent : klijenti) {
             klijent.setKraj(true);
         }
         
-        // Zatvori server socket
         if (serverSocket != null && !serverSocket.isClosed()) {
             try {
                 serverSocket.close();
@@ -79,6 +77,10 @@ public class PokreniServer extends Thread {
 
     public void setKraj(boolean kraj) {
         this.kraj = kraj;
+    }
+
+    public List<ObradaKlijentskihZahteva> getKlijenti() {
+        return klijenti;
     }
     
     

@@ -12,8 +12,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Klasa koja predstavlja korisnika sistema
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
 public class Korisnik implements Serializable {
     private String username;
