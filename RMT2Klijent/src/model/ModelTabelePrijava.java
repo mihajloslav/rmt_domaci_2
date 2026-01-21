@@ -1,6 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+/**
+ * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
 package model;
 
@@ -9,11 +11,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.AbstractTableModel;
-
-/**
- *
- * @author mihajlo
- */
 public class ModelTabelePrijava extends AbstractTableModel {
     private List<Prijava> lista = new ArrayList<>();
     private String[] kolone = {"ID","Ime","Prezime","Datum","Smena","Pozicija", "Status"};

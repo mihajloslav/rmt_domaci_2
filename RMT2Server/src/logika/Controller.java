@@ -1,4 +1,9 @@
-
+/**
+ * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
+ */
 package logika;
 
 import domen.Korisnik;
@@ -13,11 +18,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
-/**
- * Glavni kontroler serverske aplikacije - biznis logika
- * @author mihajlo
- */
 public class Controller {
     private static Controller instance;
     private List<Korisnik> korisnici = new ArrayList<>();
