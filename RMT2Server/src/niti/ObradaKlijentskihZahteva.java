@@ -89,7 +89,6 @@ public class ObradaKlijentskihZahteva extends Thread {
                     return obradiOtkazivanje(zahtev, controller);
                     
                 case LOGOUT:
-                    // Odjavi korisnika iz liste aktivnih
                     if (ulogovaniKorisnik != null) {
                         controller.odjaviKorisnika(ulogovaniKorisnik.getUsername());
                     }
@@ -131,52 +130,33 @@ public class ObradaKlijentskihZahteva extends Thread {
     }
     
     private ServerskiOdgovor obradiPrijavuVolontera(KlijentskiZahtev zahtev, Controller controller) {
-        if (zahtev.getParametar() instanceof Prijava) {
-            // Neprijavljeni korisnik - unosi sve podatke
-            Prijava prijava = (Prijava) zahtev.getParametar();
-            String greska = controller.prijaviVolontera(prijava, null);
-            
-            if (greska == null) {
-                return new ServerskiOdgovor(prijava, 
-                    "Uspešno ste prijavljeni! Proverite tekstualni fajl sa potvrdom.");
-            } else {
-                return new ServerskiOdgovor(null, greska);
-            }
+        Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
+        
+        if (ulogovaniKorisnik == null) {
+            return new ServerskiOdgovor(null, "Niste ulogovani!");
+        }
+        
+        Prijava prijava = new Prijava();
+        prijava.setJmbg(ulogovaniKorisnik.getJmbg());
+        prijava.setEmail(ulogovaniKorisnik.getEmail());
+        prijava.setIme(ulogovaniKorisnik.getIme());
+        prijava.setPrezime(ulogovaniKorisnik.getPrezime());
+        prijava.setDatumVolontiranja((LocalDateTime) podaci.get("datum"));
+        prijava.setSmena((Smena) podaci.get("smena"));
+        prijava.setPozicija((Pozicija) podaci.get("pozicija"));
+        
+        String greska = controller.prijaviVolontera(prijava, ulogovaniKorisnik);
+        
+        if (greska == null) {
+            return new ServerskiOdgovor(prijava, 
+                "Uspešno ste prijavljeni! Proverite tekstualni fajl sa potvrdom.");
         } else {
-            // Ulogovani korisnik - unosi samo datum, smenu i poziciju
-            Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
-            
-            if (ulogovaniKorisnik == null) {
-                return new ServerskiOdgovor(null, "Niste ulogovani!");
-            }
-            
-            Prijava prijava = new Prijava();
-            prijava.setJmbg(ulogovaniKorisnik.getJmbg());
-            prijava.setEmail(ulogovaniKorisnik.getEmail());
-            prijava.setIme(ulogovaniKorisnik.getIme());
-            prijava.setPrezime(ulogovaniKorisnik.getPrezime());
-            prijava.setDatumVolontiranja((LocalDateTime) podaci.get("datum"));
-            prijava.setSmena((Smena) podaci.get("smena"));
-            prijava.setPozicija((Pozicija) podaci.get("pozicija"));
-            
-            String greska = controller.prijaviVolontera(prijava, ulogovaniKorisnik);
-            
-            if (greska == null) {
-                return new ServerskiOdgovor(prijava, 
-                    "Uspešno ste prijavljeni! Proverite tekstualni fajl sa potvrdom.");
-            } else {
-                return new ServerskiOdgovor(null, greska);
-            }
+            return new ServerskiOdgovor(null, greska);
         }
     }
     
-    /**
-     * Pregled prijava
-     */
-    @SuppressWarnings("unchecked")
     private ServerskiOdgovor obradiPregledPrijava(KlijentskiZahtev zahtev, Controller controller) {
         if (ulogovaniKorisnik != null) {
-            // Ulogovani korisnik
             List<Prijava> prijave = controller.pregledPrijava(
                 ulogovaniKorisnik.getJmbg(), 
                 ulogovaniKorisnik.getEmail());
@@ -211,13 +191,7 @@ public class ObradaKlijentskihZahteva extends Thread {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         
         Long prijavaId = (Long) podaci.get("prijavaId");
-        String jmbg;
-        
-        if (ulogovaniKorisnik != null) {
-            jmbg = ulogovaniKorisnik.getJmbg();
-        } else {
-            jmbg = (String) podaci.get("jmbg");
-        }
+        String jmbg = ulogovaniKorisnik.getJmbg();
         
         String greska = controller.otkaziPrijavu(prijavaId, jmbg);
         
@@ -228,9 +202,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Prijem zahteva od klijenta
-     */
     private KlijentskiZahtev primiZahtev() {
         try {
             ObjectInputStream ois = new ObjectInputStream(socket.getInputStream());
@@ -242,9 +213,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Slanje odgovora klijentu
-     */
     private void posaljiOdgovor(ServerskiOdgovor odgovor) {
         try {
             ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream());
@@ -256,11 +224,7 @@ public class ObradaKlijentskihZahteva extends Thread {
         }
     }
     
-    /**
-     * Zatvaranje konekcije
-     */
     private void zatvoriKonekciju() {
-        // Odjavi korisnika ako je bio prijavljen
         if (ulogovaniKorisnik != null) {
             Controller.getInstance().odjaviKorisnika(ulogovaniKorisnik.getUsername());
             ulogovaniKorisnik = null;
