@@ -5,6 +5,11 @@
 package forme;
 
 import domen.Korisnik;
+import javax.swing.JOptionPane;
+import komunikacija.Komunikacija;
+import operacije.Operacije;
+import transfer.KlijentskiZahtev;
+import transfer.ServerskiOdgovor;
 
 /**
  *
@@ -112,9 +117,33 @@ public class GlavnaForma extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonPregledActionPerformed
 
     private void jButtonOdjaviSeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOdjaviSeActionPerformed
-        LoginForma login = new LoginForma();
-        login.setVisible(true);
-        this.dispose();
+        try {
+            Komunikacija kom = Komunikacija.getInstance();
+            
+            // Pošalji logout zahtev serveru
+            KlijentskiZahtev kz = new KlijentskiZahtev(Operacije.LOGOUT, null);
+            kom.posaljiZahtev(kz);
+            
+            // Primi odgovor
+            ServerskiOdgovor so = kom.primiOdgovor();
+            
+            if (so != null && so.getPoruka() != null) {
+                JOptionPane.showMessageDialog(this, so.getPoruka());
+            }
+            
+            // Diskonektuj se
+            kom.diskonektujSe();
+            
+            // Vrati se na login formu
+            LoginForma login = new LoginForma();
+            login.setVisible(true);
+            this.dispose();
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, 
+                "Greška pri odjavljivanju: " + e.getMessage(),
+                "Greška", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_jButtonOdjaviSeActionPerformed
 
     /**

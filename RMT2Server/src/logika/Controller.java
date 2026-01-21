@@ -22,6 +22,7 @@ public class Controller {
     private static Controller instance;
     private List<Korisnik> korisnici = new ArrayList<>();
     private List<Prijava> prijave = new ArrayList<>();
+    private List<String> aktivniKorisnici = new ArrayList<>(); // Lista trenutno prijavljenih username-ova
     private Long nextPrijavaId = 1L;
     
     private static final String KORISNICI_FILE = "korisnici.dat";
@@ -102,10 +103,31 @@ public class Controller {
     public Korisnik prijaviKorisnika(String username, String password) {
         for (Korisnik k : korisnici) {
             if (k.getUsername().equals(username) && k.getPassword().equals(password)) {
+                // Dodaj u listu aktivnih ako već nije
+                if (!aktivniKorisnici.contains(username)) {
+                    aktivniKorisnici.add(username);
+                    System.out.println("Korisnik '" + username + "' se prijavio. Aktivnih: " + aktivniKorisnici.size());
+                }
                 return k;
             }
         }
         return null;
+    }
+    
+    /**
+     * Odjava korisnika - uklanja iz liste aktivnih
+     */
+    public void odjaviKorisnika(String username) {
+        if (username != null && aktivniKorisnici.remove(username)) {
+            System.out.println("Korisnik '" + username + "' se odjavio. Aktivnih: " + aktivniKorisnici.size());
+        }
+    }
+    
+    /**
+     * Vraća broj trenutno prijavljenih korisnika
+     */
+    public int getBrojAktivnihKorisnika() {
+        return aktivniKorisnici.size();
     }
     
     /**
@@ -431,5 +453,12 @@ public class Controller {
     
     public List<Prijava> getPrijave() {
         return prijave;
+    }
+    public Long getNextPrijavaId() {
+        return nextPrijavaId;
+    }
+
+    public void setNextPrijavaId(Long nextPrijavaId) {
+        this.nextPrijavaId = nextPrijavaId;
     }
 }

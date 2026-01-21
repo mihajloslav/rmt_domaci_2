@@ -28,9 +28,11 @@ public class ObradaKlijentskihZahteva extends Thread {
     private Socket socket;
     private boolean kraj = false;
     private Korisnik ulogovaniKorisnik = null;
+    private PokreniServer server;
     
-    public ObradaKlijentskihZahteva(Socket socket) {
+    public ObradaKlijentskihZahteva(Socket socket, PokreniServer server) {
         this.socket = socket;
+        this.server = server;
     }
 
     @Override
@@ -87,6 +89,10 @@ public class ObradaKlijentskihZahteva extends Thread {
                     return obradiOtkazivanje(zahtev, controller);
                     
                 case LOGOUT:
+                    // Odjavi korisnika iz liste aktivnih
+                    if (ulogovaniKorisnik != null) {
+                        controller.odjaviKorisnika(ulogovaniKorisnik.getUsername());
+                    }
                     ulogovaniKorisnik = null;
                     return new ServerskiOdgovor(true, "Uspešno ste se odjavili!");
                     
@@ -254,6 +260,12 @@ public class ObradaKlijentskihZahteva extends Thread {
      * Zatvaranje konekcije
      */
     private void zatvoriKonekciju() {
+        // Odjavi korisnika ako je bio prijavljen
+        if (ulogovaniKorisnik != null) {
+            Controller.getInstance().odjaviKorisnika(ulogovaniKorisnik.getUsername());
+            ulogovaniKorisnik = null;
+        }
+        
         try {
             if (socket != null && !socket.isClosed()) {
                 socket.close();

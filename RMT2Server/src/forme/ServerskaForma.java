@@ -47,10 +47,11 @@ public class ServerskaForma extends javax.swing.JFrame {
         jLabelPrijavljeni = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Australian Open 2026 - Server");
 
         jLabel1.setFont(new java.awt.Font("Adwaita Sans", 0, 24)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Australian Open 2026 - Server");
+        jLabel1.setText("AUSTRALIAN OPEN 2026 - SERVER");
 
         jLabelStatus.setFont(new java.awt.Font("Adwaita Sans", 1, 15)); // NOI18N
         jLabelStatus.setForeground(new java.awt.Color(255, 0, 0));
@@ -76,7 +77,7 @@ public class ServerskaForma extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jButtonPokreni, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 388, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 455, Short.MAX_VALUE)
                     .addComponent(jButtonZaustavi, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -113,7 +114,7 @@ public class ServerskaForma extends javax.swing.JFrame {
         Controller controller = Controller.getInstance();
         jLabelKorisnici.setText("Broj registrovanih korisnika: " + controller.getKorisnici().size());
         jLabelPrijave.setText("Broj prijava: " + controller.getPrijave().size());
-        jLabelPrijavljeni.setText(server == null ? "Broj trenutno prijavljenih korisnika: 0" : "Broj trenutno prijavljenih korisnika: " + server.getKlijenti().size());
+        jLabelPrijavljeni.setText("Broj trenutno prijavljenih korisnika: " + controller.getBrojAktivnihKorisnika());
     }
     private void jButtonPokreniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPokreniActionPerformed
         try {

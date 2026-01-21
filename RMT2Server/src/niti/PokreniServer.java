@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import logika.Controller;
 
 /**
  * @author mihajlo
@@ -35,7 +36,7 @@ public class PokreniServer extends Thread {
                     Socket s = serverSocket.accept();
                     System.out.println("Novi klijent se povezao: " + s.getInetAddress());
                     
-                    ObradaKlijentskihZahteva klijent = new ObradaKlijentskihZahteva(s);
+                    ObradaKlijentskihZahteva klijent = new ObradaKlijentskihZahteva(s, this);
                     klijenti.add(klijent);
                     klijent.start();
                     
