@@ -12,9 +12,12 @@ import transfer.KlijentskiZahtev;
 import transfer.ServerskiOdgovor;
 
 /**
- *
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
+
 public class GlavnaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GlavnaForma.class.getName());
@@ -120,21 +123,25 @@ public class GlavnaForma extends javax.swing.JFrame {
         try {
             Komunikacija kom = Komunikacija.getInstance();
             
-            // Pošalji logout zahtev serveru
             KlijentskiZahtev kz = new KlijentskiZahtev(Operacije.LOGOUT, null);
             kom.posaljiZahtev(kz);
             
-            // Primi odgovor
             ServerskiOdgovor so = kom.primiOdgovor();
             
-            if (so != null && so.getPoruka() != null) {
+            if (so == null) {
+                JOptionPane.showMessageDialog(this,
+                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+                return;
+            }
+            
+            if (so.getPoruka() != null) {
                 JOptionPane.showMessageDialog(this, so.getPoruka());
             }
             
-            // Diskonektuj se
             kom.diskonektujSe();
             
-            // Vrati se na login formu
             LoginForma login = new LoginForma();
             login.setVisible(true);
             this.dispose();

@@ -12,9 +12,12 @@ import transfer.KlijentskiZahtev;
 import transfer.ServerskiOdgovor;
 
 /**
- *
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
+
 public class RegistracijaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RegistracijaForma.class.getName());
@@ -176,7 +179,6 @@ public class RegistracijaForma extends javax.swing.JFrame {
         String jmbg = txtJMBG.getText().trim();
         String email = txtEmail.getText().trim();
         
-        // Validacija
         if (username.isEmpty() || password.isEmpty() || ime.isEmpty() || 
             prezime.isEmpty() || jmbg.isEmpty() || email.isEmpty()) {
             JOptionPane.showMessageDialog(this,
@@ -208,6 +210,14 @@ public class RegistracijaForma extends javax.swing.JFrame {
             kom.posaljiZahtev(zahtev);
             
             ServerskiOdgovor odgovor = kom.primiOdgovor();
+            
+            if (odgovor == null) {
+                JOptionPane.showMessageDialog(this,
+                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+                return;
+            }
             
             if (odgovor.getOdgovor() != null) {
                 JOptionPane.showMessageDialog(this, odgovor.getPoruka());

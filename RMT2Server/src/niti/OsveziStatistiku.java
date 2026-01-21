@@ -1,12 +1,13 @@
+
+package niti;
+
+import forme.ServerskaForma;
 /**
  * @author mihajlo
  * @student Mihajlo Ranđelović 2023/0206
  * @predmet Računarske mreže i telekomunikacije
  * @fakultet Fakultet organizacionih nauka
  */
-package niti;
-
-import forme.ServerskaForma;
 public class OsveziStatistiku extends Thread{
     private ServerskaForma sf;
     private boolean kraj = false;

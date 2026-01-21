@@ -1,9 +1,3 @@
-/**
- * @author mihajlo
- * @student Mihajlo Ranđelović 2023/0206
- * @predmet Računarske mreže i telekomunikacije
- * @fakultet Fakultet organizacionih nauka
- */
 package logika;
 
 import domen.Korisnik;
@@ -18,6 +12,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+/**
+ * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
+ */
+
 public class Controller {
     private static Controller instance;
     private List<Korisnik> korisnici = new ArrayList<>();
@@ -45,29 +46,22 @@ public class Controller {
         return instance;
     }
     
-    /**
-     * Registracija novog korisnika
-     */
     public String registrujKorisnika(Korisnik korisnik) {
         try {
-            // Validacija username-a
             if (korisnik.getUsername() == null || korisnik.getUsername().trim().isEmpty()) {
                 return "Username ne može biti prazan!";
             }
             
-            // Provera da li username već postoji
             for (Korisnik k : korisnici) {
                 if (k.getUsername().equals(korisnik.getUsername())) {
                     return "Username već postoji!";
                 }
             }
             
-            // Validacija password-a
             if (korisnik.getPassword() == null || korisnik.getPassword().length() < 4) {
                 return "Password mora imati najmanje 4 karaktera!";
             }
             
-            // Validacija ostalih polja
             if (korisnik.getIme() == null || korisnik.getIme().trim().isEmpty()) {
                 return "Ime ne može biti prazno!";
             }
@@ -76,13 +70,11 @@ public class Controller {
                 return "Prezime ne može biti prazno!";
             }
             
-            // Validacija JMBG-a
             String greska = validirajJMBG(korisnik.getJmbg());
             if (greska != null) {
                 return greska;
             }
             
-            // Validacija email-a
             greska = validirajEmail(korisnik.getEmail());
             if (greska != null) {
                 return greska;
@@ -97,9 +89,6 @@ public class Controller {
         }
     }
     
-    /**
-     * Prijavljivanje korisnika
-     */
     public Korisnik prijaviKorisnika(String username, String password) {
         for (Korisnik k : korisnici) {
             if (k.getUsername().equals(username) && k.getPassword().equals(password)) {
@@ -114,35 +103,24 @@ public class Controller {
         return null;
     }
     
-    /**
-     * Odjava korisnika - uklanja iz liste aktivnih
-     */
     public void odjaviKorisnika(String username) {
         if (username != null && aktivniKorisnici.remove(username)) {
             System.out.println("Korisnik '" + username + "' se odjavio. Aktivnih: " + aktivniKorisnici.size());
         }
     }
-    
-    /**
-     * Vraća broj trenutno prijavljenih korisnika
-     */
+
     public int getBrojAktivnihKorisnika() {
         return aktivniKorisnici.size();
     }
     
-    /**
-     * Prijava za volontiranje
-     */
     public String prijaviVolontera(Prijava prijava, Korisnik korisnik) {
         try {
-            // Validacija JMBG-a i email-a
             String greska = validirajJMBG(prijava.getJmbg());
             if (greska != null) return greska;
             
             greska = validirajEmail(prijava.getEmail());
             if (greska != null) return greska;
             
-            // Validacija datuma
             LocalDate datumVolontiranja = prijava.getDatumVolontiranja().toLocalDate();
             LocalDate sutra = LocalDate.now().plusDays(1);
             
@@ -210,9 +188,6 @@ public class Controller {
         }
     }
     
-    /**
-     * Pregled prijava korisnika
-     */
     public List<Prijava> pregledPrijava(String jmbg, String email) {
         azurirajStatusePrijava();
         
@@ -225,9 +200,6 @@ public class Controller {
         return rezultat;
     }
     
-    /**
-     * Izmena prijave
-     */
     public String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 
                                             Smena novaSmena, Pozicija novaPozicija, 
                                             String jmbg) {
@@ -252,7 +224,6 @@ public class Controller {
                 return "Prijava se ne može izmeniti, ostalo je manje od 24h do smene!";
             }
             
-            // Validacija novog datuma
             if (noviDatum != null) {
                 LocalDate noviDatumDate = noviDatum.toLocalDate();
                 LocalDate sutra = LocalDate.now().plusDays(1);
@@ -376,34 +347,43 @@ public class Controller {
     }
     
     private void generisiPotvrdu(Prijava prijava) {
-        try {
-            String fileName = "Prijava_" + prijava.getId() + "_" + 
-                             prijava.getJmbg() + ".txt";
-            
-            PrintWriter writer = new PrintWriter(new FileWriter(fileName));
-            writer.println("========================================");
-            writer.println("   POTVRDA O PRIJAVI ZA VOLONTIRANJE");
-            writer.println("   AUSTRALIAN OPEN 2026");
-            writer.println("========================================");
-            writer.println();
-            writer.println("ID Prijave: " + prijava.getId());
-            writer.println("Ime: " + prijava.getIme());
-            writer.println("Prezime: " + prijava.getPrezime());
-            writer.println("JMBG: " + prijava.getJmbg());
-            writer.println("Email: " + prijava.getEmail());
-            writer.println("Datum volontiranja: " + 
-                          prijava.getDatumVolontiranja().toLocalDate());
-            writer.println("Smena: " + prijava.getSmena());
-            writer.println("Pozicija: " + prijava.getPozicija());
-            writer.println("Datum prijave: " + prijava.getDatumPrijave());
-            writer.println();
-            writer.println("========================================");
-            writer.close();
-            
-        } catch (IOException e) {
-            System.err.println("Greška pri generisanju potvrde: " + e.getMessage());
+    try {
+        File folder = new File("prijave");
+        if (!folder.exists()) {
+            folder.mkdirs(); 
         }
+
+        String fileName = "prijave/Prijava_" + prijava.getId() + "_" +
+                          prijava.getJmbg() + ".txt";
+
+        PrintWriter writer = new PrintWriter(new FileWriter(fileName));
+
+        writer.println("========================================");
+        writer.println("   POTVRDA O PRIJAVI ZA VOLONTIRANJE");
+        writer.println("   AUSTRALIAN OPEN 2026");
+        writer.println("========================================");
+        writer.println();
+
+        writer.println("ID Prijave: " + prijava.getId());
+        writer.println("Ime: " + prijava.getIme());
+        writer.println("Prezime: " + prijava.getPrezime());
+        writer.println("JMBG: " + prijava.getJmbg());
+        writer.println("Email: " + prijava.getEmail());
+        writer.println("Datum volontiranja: " +
+                prijava.getDatumVolontiranja().toLocalDate());
+        writer.println("Smena: " + prijava.getSmena());
+        writer.println("Pozicija: " + prijava.getPozicija());
+        writer.println("Datum prijave: " + prijava.getDatumPrijave());
+
+        writer.println();
+        writer.println("========================================");
+        writer.close();
+
+    } catch (IOException e) {
+        System.err.println("Greška pri generisanju potvrde: " + e.getMessage());
     }
+}
+
     
     private void sacuvajPodatke() {
         try {

@@ -1,9 +1,3 @@
-/**
- * @author mihajlo
- * @student Mihajlo Ranđelović 2023/0206
- * @predmet Računarske mreže i telekomunikacije
- * @fakultet Fakultet organizacionih nauka
- */
 package model;
 
 import domen.Prijava;
@@ -11,9 +5,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.AbstractTableModel;
+/**
+ * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
+ */
+
 public class ModelTabelePrijava extends AbstractTableModel {
     private List<Prijava> lista = new ArrayList<>();
-    private String[] kolone = {"ID","Ime","Prezime","Datum","Smena","Pozicija", "Status"};
+    private String[] kolone = {"ID","Ime","Prezime", "JMBG","Datum","Smena","Pozicija", "Status"};
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     public ModelTabelePrijava(List<Prijava> lista) {
         this.lista = lista;
@@ -42,12 +43,14 @@ public class ModelTabelePrijava extends AbstractTableModel {
             case 2:
                 return p.getPrezime();
             case 3:
-                return p.getDatumVolontiranja().format(formatter);
+                return p.getJmbg();
             case 4:
-                return p.getSmena();
+                return p.getDatumVolontiranja().format(formatter);
             case 5:
-                return p.getPozicija();
+                return p.getSmena();
             case 6:
+                return p.getPozicija();
+            case 7:
                 return p.getStatus();
             default:
                 return "GRESKA";

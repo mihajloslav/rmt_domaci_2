@@ -19,9 +19,12 @@ import transfer.KlijentskiZahtev;
 import transfer.ServerskiOdgovor;
 
 /**
- *
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
+
 public class PregledPrijavaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PregledPrijavaForma.class.getName());
@@ -94,15 +97,15 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jScrollPane1)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 775, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jButtonIzmeni, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButtonOtkazi, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButtonOsvezi, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButtonZatvori, javax.swing.GroupLayout.DEFAULT_SIZE, 144, Short.MAX_VALUE)))
+                        .addComponent(jButtonIzmeni, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonOtkazi, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonOsvezi, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonZatvori, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -112,13 +115,13 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 316, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(34, 34, 34)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButtonIzmeni, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButtonOtkazi, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButtonOsvezi, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButtonZatvori, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(26, Short.MAX_VALUE))
+                .addContainerGap(42, Short.MAX_VALUE))
         );
 
         pack();
@@ -143,7 +146,7 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
         }
         
         Long prijavaId = (Long) jTablePrijave.getValueAt(selectedRow, 0);
-        StatusPrijave status = (StatusPrijave) jTablePrijave.getValueAt(selectedRow, 6);
+        StatusPrijave status = (StatusPrijave) jTablePrijave.getValueAt(selectedRow, 7);
         
         if (status == StatusPrijave.ZAKLJUCANA) {
             JOptionPane.showMessageDialog(this,
@@ -189,6 +192,14 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
                 kom.posaljiZahtev(zahtev);
                 
                 ServerskiOdgovor odgovor = kom.primiOdgovor();
+                
+                if (odgovor == null) {
+                    JOptionPane.showMessageDialog(this,
+                        "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                        "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                    System.exit(0);
+                    return;
+                }
                 
                 if (odgovor.getOdgovor() != null) {
                     JOptionPane.showMessageDialog(this, odgovor.getPoruka());
@@ -243,6 +254,14 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
             
 
             ServerskiOdgovor odgovor = kom.primiOdgovor();
+            
+            if (odgovor == null) {
+                JOptionPane.showMessageDialog(this,
+                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+                return;
+            }
             
             if (odgovor.getOdgovor() != null) {
                 List<Prijava> prijave = (List<Prijava>) odgovor.getOdgovor();

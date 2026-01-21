@@ -143,6 +143,14 @@ public class LoginForma extends javax.swing.JFrame {
             
             ServerskiOdgovor odgovor = kom.primiOdgovor();
             
+            if (odgovor == null) {
+                JOptionPane.showMessageDialog(this,
+                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+                return;
+            }
+            
             if (odgovor.getOdgovor() != null) {
                 Korisnik korisnik = (Korisnik) odgovor.getOdgovor();
                 JOptionPane.showMessageDialog(this, odgovor.getPoruka());

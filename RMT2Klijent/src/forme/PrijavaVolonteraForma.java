@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
@@ -21,9 +22,12 @@ import transfer.KlijentskiZahtev;
 import transfer.ServerskiOdgovor;
 
 /**
- *
  * @author mihajlo
+ * @student Mihajlo Ranđelović 2023/0206
+ * @predmet Računarske mreže i telekomunikacije
+ * @fakultet Fakultet organizacionih nauka
  */
+
 public class PrijavaVolonteraForma extends javax.swing.JFrame {
     private Korisnik ulogovaniKorisnik;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PrijavaVolonteraForma.class.getName());
@@ -34,6 +38,9 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         this.ulogovaniKorisnik = korisnik;
+        jLabelInfo.setText("Prijavljujete se kao: " + ulogovaniKorisnik.getIme() + " " + ulogovaniKorisnik.getPrezime() + 
+                ", JMBG: " + ulogovaniKorisnik.getJmbg() + ".");
+        
     }
 
     /**
@@ -149,7 +156,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
 
     private void jButtonPrijaviSeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPrijaviSeActionPerformed
          try {
-            // Validacija datuma
             String datumStr = txtDatum.getText().trim();
             if (datumStr.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
@@ -169,7 +175,7 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                 return;
             }
             
-             LocalDateTime datumVolontiranja = datum.atTime(9, 0); // Default vreme
+            LocalDateTime datumVolontiranja = datum.atTime(9, 0); // Default vreme
             Smena smena = (Smena) cmbSmena.getSelectedItem();
             Pozicija pozicija = (Pozicija) cmbPozicija.getSelectedItem();
             
@@ -177,7 +183,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
             KlijentskiZahtev zahtev;
             
             if (ulogovaniKorisnik != null) {
-                // Ulogovani korisnik - šalje samo datum, smenu i poziciju
                 Map<String, Object> podaci = new HashMap<>();
                 podaci.put("datum", datumVolontiranja);
                 podaci.put("smena", smena);
@@ -189,6 +194,14 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
             
             
             ServerskiOdgovor odgovor = kom.primiOdgovor();
+            
+            if (odgovor == null) {
+                JOptionPane.showMessageDialog(this,
+                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+                return;
+            }
             
             if (odgovor.getOdgovor() != null) {
                 JOptionPane.showMessageDialog(this, odgovor.getPoruka());
