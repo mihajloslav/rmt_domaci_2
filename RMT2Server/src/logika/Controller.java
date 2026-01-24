@@ -80,6 +80,20 @@ public class Controller {
                 return greska;
             }
             
+            // Provera da li JMBG već postoji
+            for (Korisnik k : korisnici) {
+                if (k.getJmbg().equals(korisnik.getJmbg())) {
+                    return "JMBG već postoji u sistemu!";
+                }
+            }
+            
+            // Provera da li email već postoji
+            for (Korisnik k : korisnici) {
+                if (k.getEmail().equalsIgnoreCase(korisnik.getEmail())) {
+                    return "Email adresa već postoji u sistemu!";
+                }
+            }
+            
             korisnici.add(korisnik);
             sacuvajPodatke();
             return null; // Uspeh
