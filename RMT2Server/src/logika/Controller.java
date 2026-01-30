@@ -46,6 +46,10 @@ public class Controller {
         return instance;
     }
     
+    /**
+     * Vraća: null ako je uspešno, poruku greške ako nije
+     * Format uspešnog odgovora: "SUCCESS|<broj_povezanih_prijava>"
+     */
     public String registrujKorisnika(Korisnik korisnik) {
         try {
             if (korisnik.getUsername() == null || korisnik.getUsername().trim().isEmpty()) {
@@ -80,7 +84,7 @@ public class Controller {
                 return greska;
             }
             
-            // Provera da li JMBG već postoji
+            // Provera da li JMBG već postoji među REGISTROVANIM korisnicima
             for (Korisnik k : korisnici) {
                 if (k.getJmbg().equals(korisnik.getJmbg())) {
                     return "JMBG već postoji u sistemu!";
@@ -94,9 +98,33 @@ public class Controller {
                 }
             }
             
+            // Dodaj korisnika
             korisnici.add(korisnik);
+            
+            // VAŽNO: Poveži postojeće guest prijave sa novim nalogom
+            // Ako gost prijavi volontiranje pre registracije, pri registraciji
+            // treba da se te prijave automatski povežu sa novim nalogom
+            int brojPovezanihPrijava = 0;
+            for (Prijava p : prijave) {
+                if (p.getJmbg().equals(korisnik.getJmbg())) {
+                    // Ažuriraj email i ostale podatke ako se razlikuju
+                    p.setEmail(korisnik.getEmail());
+                    p.setIme(korisnik.getIme());
+                    p.setPrezime(korisnik.getPrezime());
+                    brojPovezanihPrijava++;
+                }
+            }
+            
             sacuvajPodatke();
-            return null; // Uspeh
+            
+            if (brojPovezanihPrijava > 0) {
+                System.out.println("INFO: Povezano " + brojPovezanihPrijava + 
+                    " prijava(e) sa novim nalogom za JMBG: " + korisnik.getJmbg());
+                // Vraćamo specijalni format da bi server mogao da pošalje informativnu poruku
+                return "SUCCESS|" + brojPovezanihPrijava;
+            }
+            
+            return null; // Uspeh bez povezanih prijava
             
         } catch (Exception e) {
             return "Greška pri registraciji: " + e.getMessage();
@@ -121,6 +149,20 @@ public class Controller {
         if (username != null && aktivniKorisnici.remove(username)) {
             System.out.println("Korisnik '" + username + "' se odjavio. Aktivnih: " + aktivniKorisnici.size());
         }
+    }
+    
+    /**
+     * Proverava da li JMBG pripada već registrovanom korisniku
+     * @param jmbg JMBG za proveru
+     * @return true ako JMBG pripada registrovanom korisniku, false inače
+     */
+    public boolean daLiJMBGPripadaRegistrovanomKorisniku(String jmbg) {
+        for (Korisnik k : korisnici) {
+            if (k.getJmbg().equals(jmbg)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int getBrojAktivnihKorisnika() {
@@ -212,6 +254,11 @@ public class Controller {
             }
         }
         return rezultat;
+    }
+    
+    public List<Prijava> pregledSvihPrijava() {
+        azurirajStatusePrijava();
+        return new ArrayList<>(prijave); // Vraća kopiju liste svih prijava
     }
     
     public String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 

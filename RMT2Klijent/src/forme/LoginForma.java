@@ -46,6 +46,7 @@ public class LoginForma extends javax.swing.JFrame {
         txtPassword = new javax.swing.JPasswordField();
         jButtonPrijaviSe = new javax.swing.JButton();
         jButtonRegistrujSe = new javax.swing.JButton();
+        jButtonGost = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Australian Open 2026 - Prijava");
@@ -67,6 +68,9 @@ public class LoginForma extends javax.swing.JFrame {
         jButtonRegistrujSe.setText("Registruj se");
         jButtonRegistrujSe.addActionListener(this::jButtonRegistrujSeActionPerformed);
 
+        jButtonGost.setText("Prijavi se kao gost (Guest mode)");
+        jButtonGost.addActionListener(this::jButtonGostActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -85,7 +89,8 @@ public class LoginForma extends javax.swing.JFrame {
                         .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtUsername))
-                    .addComponent(jButtonRegistrujSe, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jButtonRegistrujSe, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jButtonGost, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -105,8 +110,10 @@ public class LoginForma extends javax.swing.JFrame {
                     .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButtonPrijaviSe, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButtonRegistrujSe, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButtonGost, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
 
@@ -178,6 +185,13 @@ public class LoginForma extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_jButtonRegistrujSeActionPerformed
 
+    private void jButtonGostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonGostActionPerformed
+        // Guest mode - ulazak bez autentifikacije
+        GlavnaForma glavna = new GlavnaForma(null);
+        glavna.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jButtonGostActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -204,6 +218,7 @@ public class LoginForma extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButtonGost;
     private javax.swing.JButton jButtonPrijaviSe;
     private javax.swing.JButton jButtonRegistrujSe;
     private javax.swing.JLabel jLabel1;

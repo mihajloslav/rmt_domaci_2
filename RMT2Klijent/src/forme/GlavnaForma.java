@@ -22,14 +22,21 @@ public class GlavnaForma extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GlavnaForma.class.getName());
     private Korisnik ulogovaniKorisnik;
+    private boolean guestMode;
+    
     /**
      * Creates new form GlavnaForma
      */
     public GlavnaForma(Korisnik korisnik) {
         initComponents();
         setLocationRelativeTo(null);
-        this.ulogovaniKorisnik = korisnik; 
-        if(ulogovaniKorisnik != null){
+        this.ulogovaniKorisnik = korisnik;
+        this.guestMode = (korisnik == null);
+        
+        if (guestMode) {
+            jLabelInfo.setText("Dobrodošli, Gost! (Guest mode - ograničene opcije)");
+            jButtonPregled.setText("Pregled svih prijava");
+        } else {
             jLabelInfo.setText("Dobrodošli, " + ulogovaniKorisnik.getIme() + " " + ulogovaniKorisnik.getPrezime() + "!");
         }
     }
@@ -110,46 +117,63 @@ public class GlavnaForma extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButtonPrijavaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPrijavaActionPerformed
-        PrijavaVolonteraForma forma = new PrijavaVolonteraForma(ulogovaniKorisnik);
-        forma.setVisible(true);
+        if (guestMode) {
+            PrijavaVolonteraForma forma = new PrijavaVolonteraForma(null);
+            forma.setVisible(true);
+        } else {
+            PrijavaVolonteraForma forma = new PrijavaVolonteraForma(ulogovaniKorisnik);
+            forma.setVisible(true);
+        }
     }//GEN-LAST:event_jButtonPrijavaActionPerformed
 
     private void jButtonPregledActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPregledActionPerformed
-        PregledPrijavaForma forma = new PregledPrijavaForma(ulogovaniKorisnik);
-        forma.setVisible(true);
+        if (guestMode) {
+            PregledPrijavaForma forma = new PregledPrijavaForma(null);
+            forma.setVisible(true);
+        } else {
+            PregledPrijavaForma forma = new PregledPrijavaForma(ulogovaniKorisnik);
+            forma.setVisible(true);
+        }
     }//GEN-LAST:event_jButtonPregledActionPerformed
 
     private void jButtonOdjaviSeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOdjaviSeActionPerformed
-        try {
-            Komunikacija kom = Komunikacija.getInstance();
-            
-            KlijentskiZahtev kz = new KlijentskiZahtev(Operacije.LOGOUT, null);
-            kom.posaljiZahtev(kz);
-            
-            ServerskiOdgovor so = kom.primiOdgovor();
-            
-            if (so == null) {
-                JOptionPane.showMessageDialog(this,
-                    "Server nije više aktivan. Aplikacija će se zatvoriti.",
-                    "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
-                System.exit(0);
-                return;
-            }
-            
-            if (so.getPoruka() != null) {
-                JOptionPane.showMessageDialog(this, so.getPoruka());
-            }
-            
-            kom.diskonektujSe();
-            
+        if (guestMode) {
+            // Guest mode - samo se vraća na login formu
             LoginForma login = new LoginForma();
             login.setVisible(true);
             this.dispose();
-            
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, 
-                "Greška pri odjavljivanju: " + e.getMessage(),
-                "Greška", JOptionPane.ERROR_MESSAGE);
+        } else {
+            try {
+                Komunikacija kom = Komunikacija.getInstance();
+                
+                KlijentskiZahtev kz = new KlijentskiZahtev(Operacije.LOGOUT, null);
+                kom.posaljiZahtev(kz);
+                
+                ServerskiOdgovor so = kom.primiOdgovor();
+                
+                if (so == null) {
+                    JOptionPane.showMessageDialog(this,
+                        "Server nije više aktivan. Aplikacija će se zatvoriti.",
+                        "Server nije dostupan", JOptionPane.ERROR_MESSAGE);
+                    System.exit(0);
+                    return;
+                }
+                
+                if (so.getPoruka() != null) {
+                    JOptionPane.showMessageDialog(this, so.getPoruka());
+                }
+                
+                kom.diskonektujSe();
+                
+                LoginForma login = new LoginForma();
+                login.setVisible(true);
+                this.dispose();
+                
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, 
+                    "Greška pri odjavljivanju: " + e.getMessage(),
+                    "Greška", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_jButtonOdjaviSeActionPerformed
 

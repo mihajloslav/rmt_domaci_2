@@ -88,6 +88,9 @@ public class ObradaKlijentskihZahteva extends Thread {
                 case OTKAZIVANJE_PRIJAVE:
                     return obradiOtkazivanje(zahtev, controller);
                     
+                case PROVERI_JMBG_REGISTROVAN:
+                    return obradiProveriJMBGRegistrovan(zahtev, controller);
+                    
                 case LOGOUT:
                     if (ulogovaniKorisnik != null) {
                         controller.odjaviKorisnika(ulogovaniKorisnik.getUsername());
@@ -106,12 +109,20 @@ public class ObradaKlijentskihZahteva extends Thread {
     
     private ServerskiOdgovor obradiRegistraciju(KlijentskiZahtev zahtev, Controller controller) {
         Korisnik korisnik = (Korisnik) zahtev.getParametar();
-        String greska = controller.registrujKorisnika(korisnik);
+        String rezultat = controller.registrujKorisnika(korisnik);
         
-        if (greska == null) {
+        if (rezultat == null) {
             return new ServerskiOdgovor(true, "Uspešno ste se registrovali!");
+        } else if (rezultat.startsWith("SUCCESS|")) {
+            // Parsiramo broj povezanih prijava
+            String[] delovi = rezultat.split("\\|");
+            int brojPrijava = Integer.parseInt(delovi[1]);
+            String poruka = "Uspešno ste se registrovali!\n" +
+                           "Pronađeno je i povezano " + brojPrijava + 
+                           " prijava(e) koje ste napravili kao gost.";
+            return new ServerskiOdgovor(true, poruka);
         } else {
-            return new ServerskiOdgovor(null, greska);
+            return new ServerskiOdgovor(null, rezultat);
         }
     }
     
@@ -132,31 +143,59 @@ public class ObradaKlijentskihZahteva extends Thread {
     private ServerskiOdgovor obradiPrijavuVolontera(KlijentskiZahtev zahtev, Controller controller) {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         
-        if (ulogovaniKorisnik == null) {
-            return new ServerskiOdgovor(null, "Niste ulogovani!");
-        }
+        Boolean guestMode = (Boolean) podaci.get("guestMode");
         
         Prijava prijava = new Prijava();
-        prijava.setJmbg(ulogovaniKorisnik.getJmbg());
-        prijava.setEmail(ulogovaniKorisnik.getEmail());
-        prijava.setIme(ulogovaniKorisnik.getIme());
-        prijava.setPrezime(ulogovaniKorisnik.getPrezime());
         prijava.setDatumVolontiranja((LocalDateTime) podaci.get("datum"));
         prijava.setSmena((Smena) podaci.get("smena"));
         prijava.setPozicija((Pozicija) podaci.get("pozicija"));
         
-        String greska = controller.prijaviVolontera(prijava, ulogovaniKorisnik);
-        
-        if (greska == null) {
-            return new ServerskiOdgovor(prijava, 
-                "Uspešno ste prijavljeni! Proverite tekstualni fajl sa potvrdom.");
+        if (guestMode != null && guestMode) {
+            // Guest mode - koristi podatke iz zahteva
+            prijava.setJmbg((String) podaci.get("jmbg"));
+            prijava.setIme((String) podaci.get("ime"));
+            prijava.setPrezime((String) podaci.get("prezime"));
+            prijava.setEmail("guest@australianopen.com"); // Default email za goste
+            
+            String greska = controller.prijaviVolontera(prijava, null);
+            
+            if (greska == null) {
+                return new ServerskiOdgovor(prijava, 
+                    "Uspešno ste prijavljeni kao gost! Proverite tekstualni fajl sa potvrdom.");
+            } else {
+                return new ServerskiOdgovor(null, greska);
+            }
         } else {
-            return new ServerskiOdgovor(null, greska);
+            // Registrovani korisnik
+            if (ulogovaniKorisnik == null) {
+                return new ServerskiOdgovor(null, "Niste ulogovani!");
+            }
+            
+            prijava.setJmbg(ulogovaniKorisnik.getJmbg());
+            prijava.setEmail(ulogovaniKorisnik.getEmail());
+            prijava.setIme(ulogovaniKorisnik.getIme());
+            prijava.setPrezime(ulogovaniKorisnik.getPrezime());
+            
+            String greska = controller.prijaviVolontera(prijava, ulogovaniKorisnik);
+            
+            if (greska == null) {
+                return new ServerskiOdgovor(prijava, 
+                    "Uspešno ste prijavljeni! Proverite tekstualni fajl sa potvrdom.");
+            } else {
+                return new ServerskiOdgovor(null, greska);
+            }
         }
     }
     
     private ServerskiOdgovor obradiPregledPrijava(KlijentskiZahtev zahtev, Controller controller) {
-        if (ulogovaniKorisnik != null) {
+        Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
+        
+        if (podaci != null && podaci.containsKey("guestMode")) {
+            // Guest mode - vrati SVE prijave
+            List<Prijava> svePrijave = controller.pregledSvihPrijava();
+            return new ServerskiOdgovor(svePrijave, "Lista svih prijava (Guest mode)");
+        } else if (ulogovaniKorisnik != null) {
+            // Registrovani korisnik - vrati samo njegove prijave
             List<Prijava> prijave = controller.pregledPrijava(
                 ulogovaniKorisnik.getJmbg(), 
                 ulogovaniKorisnik.getEmail());
@@ -200,6 +239,16 @@ public class ObradaKlijentskihZahteva extends Thread {
         } else {
             return new ServerskiOdgovor(null, greska);
         }
+    }
+    
+    private ServerskiOdgovor obradiProveriJMBGRegistrovan(KlijentskiZahtev zahtev, Controller controller) {
+        Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
+        String jmbg = (String) podaci.get("jmbg");
+        
+        boolean jmbgPostoji = controller.daLiJMBGPripadaRegistrovanomKorisniku(jmbg);
+        
+        return new ServerskiOdgovor(jmbgPostoji, 
+            jmbgPostoji ? "JMBG pripada registrovanom korisniku" : "JMBG je slobodan");
     }
     
     private KlijentskiZahtev primiZahtev() {
