@@ -113,9 +113,9 @@ public class ObradaKlijentskihZahteva extends Thread {
         
         if (rezultat == null) {
             return new ServerskiOdgovor(true, "Uspešno ste se registrovali!");
-        } else if (rezultat.startsWith("SUCCESS|")) {
+        } else if (rezultat.startsWith("USPEH:")) {
             // Parsiramo broj povezanih prijava
-            String[] delovi = rezultat.split("\\|");
+            String[] delovi = rezultat.split(":");
             int brojPrijava = Integer.parseInt(delovi[1]);
             String poruka = "Uspešno ste se registrovali!\n" +
                            "Pronađeno je i povezano " + brojPrijava + 
@@ -151,11 +151,10 @@ public class ObradaKlijentskihZahteva extends Thread {
         prijava.setPozicija((Pozicija) podaci.get("pozicija"));
         
         if (guestMode != null && guestMode) {
-            // Guest mode - koristi podatke iz zahteva
             prijava.setJmbg((String) podaci.get("jmbg"));
             prijava.setIme((String) podaci.get("ime"));
             prijava.setPrezime((String) podaci.get("prezime"));
-            prijava.setEmail("guest@australianopen.com"); // Default email za goste
+            prijava.setEmail("guest@guest.com");
             
             String greska = controller.prijaviVolontera(prijava, null);
             
@@ -166,7 +165,6 @@ public class ObradaKlijentskihZahteva extends Thread {
                 return new ServerskiOdgovor(null, greska);
             }
         } else {
-            // Registrovani korisnik
             if (ulogovaniKorisnik == null) {
                 return new ServerskiOdgovor(null, "Niste ulogovani!");
             }
@@ -191,7 +189,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         
         if (podaci != null && podaci.containsKey("guestMode")) {
-            // Guest mode - vrati prijave po JMBG-u
             String jmbg = (String) podaci.get("jmbg");
             if (jmbg != null && !jmbg.isEmpty()) {
                 List<Prijava> gostPrijave = controller.pregledPrijava(jmbg, null);
@@ -199,7 +196,6 @@ public class ObradaKlijentskihZahteva extends Thread {
             }
             return new ServerskiOdgovor(null, "JMBG nije prosleđen!");
         } else if (ulogovaniKorisnik != null) {
-            // Registrovani korisnik - vrati samo njegove prijave
             List<Prijava> prijave = controller.pregledPrijava(
                 ulogovaniKorisnik.getJmbg(), 
                 ulogovaniKorisnik.getEmail());

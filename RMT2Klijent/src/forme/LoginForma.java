@@ -162,7 +162,6 @@ public class LoginForma extends javax.swing.JFrame {
                 Korisnik korisnik = (Korisnik) odgovor.getOdgovor();
                 JOptionPane.showMessageDialog(this, odgovor.getPoruka());
                 
-                // Otvori glavnu formu
                 GlavnaForma glavna = new GlavnaForma(korisnik);
                 glavna.setVisible(true);
                 this.dispose();
@@ -186,7 +185,6 @@ public class LoginForma extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonRegistrujSeActionPerformed
 
     private void jButtonGostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonGostActionPerformed
-        // Guest mode - otvara formu za unos podataka gosta
         GostLoginForma gostForma = new GostLoginForma();
         gostForma.setVisible(true);
         this.dispose();

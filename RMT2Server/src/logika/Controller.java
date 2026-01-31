@@ -28,7 +28,7 @@ public class Controller {
     
     private static final String KORISNICI_FILE = "korisnici.dat";
     private static final String PRIJAVE_FILE = "prijave.dat";
-    private static final LocalDa1te DATUM_FINALA = LocalDate.of(2026, 2, 3);
+    private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 3);
     
     // Email regex pattern
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
@@ -46,10 +46,7 @@ public class Controller {
         return instance;
     }
     
-    /**
-     * Vraća: null ako je uspešno, poruku greške ako nije
-     * Format uspešnog odgovora: "SUCCESS|<broj_povezanih_prijava>"
-     */
+
     public synchronized String registrujKorisnika(Korisnik korisnik) {
         try {
             if (korisnik.getUsername() == null || korisnik.getUsername().trim().isEmpty()) {
@@ -84,30 +81,24 @@ public class Controller {
                 return greska;
             }
             
-            // Provera da li JMBG već postoji među REGISTROVANIM korisnicima
             for (Korisnik k : korisnici) {
                 if (k.getJmbg().equals(korisnik.getJmbg())) {
                     return "JMBG već postoji u sistemu!";
                 }
             }
             
-            // Provera da li email već postoji
             for (Korisnik k : korisnici) {
                 if (k.getEmail().equalsIgnoreCase(korisnik.getEmail())) {
                     return "Email adresa već postoji u sistemu!";
                 }
             }
             
-            // Dodaj korisnika
             korisnici.add(korisnik);
             
-            // VAŽNO: Poveži postojeće guest prijave sa novim nalogom
-            // Ako gost prijavi volontiranje pre registracije, pri registraciji
-            // treba da se te prijave automatski povežu sa novim nalogom
+            //Ako je guest, ažurira
             int brojPovezanihPrijava = 0;
             for (Prijava p : prijave) {
                 if (p.getJmbg().equals(korisnik.getJmbg())) {
-                    // Ažuriraj email i ostale podatke ako se razlikuju
                     p.setEmail(korisnik.getEmail());
                     p.setIme(korisnik.getIme());
                     p.setPrezime(korisnik.getPrezime());
@@ -120,8 +111,7 @@ public class Controller {
             if (brojPovezanihPrijava > 0) {
                 System.out.println("INFO: Povezano " + brojPovezanihPrijava + 
                     " prijava(e) sa novim nalogom za JMBG: " + korisnik.getJmbg());
-                // Vraćamo specijalni format da bi server mogao da pošalje informativnu poruku
-                return "SUCCESS|" + brojPovezanihPrijava;
+                return "USPEH:" + brojPovezanihPrijava;
             }
             
             return null; // Uspeh bez povezanih prijava
@@ -134,7 +124,6 @@ public class Controller {
     public Korisnik prijaviKorisnika(String username, String password) {
         for (Korisnik k : korisnici) {
             if (k.getUsername().equals(username) && k.getPassword().equals(password)) {
-                // Dodaj u listu aktivnih ako već nije
                 if (!aktivniKorisnici.contains(username)) {
                     aktivniKorisnici.add(username);
                     System.out.println("Korisnik '" + username + "' se prijavio. Aktivnih: " + aktivniKorisnici.size());
@@ -151,11 +140,6 @@ public class Controller {
         }
     }
     
-    /**
-     * Proverava da li JMBG pripada već registrovanom korisniku
-     * @param jmbg JMBG za proveru
-     * @return true ako JMBG pripada registrovanom korisniku, false inače
-     */
     public synchronized boolean daLiJMBGPripadaRegistrovanomKorisniku(String jmbg) {
         for (Korisnik k : korisnici) {
             if (k.getJmbg().equals(jmbg)) {
@@ -188,7 +172,7 @@ public class Controller {
                 return "Datum volontiranja ne može biti posle finala (01.02.2026)!";
             }
             
-            // Provera maksimalno jedna prijava po danu
+            //maks
             for (Prijava p : prijave) {
                 if (p.getJmbg().equals(prijava.getJmbg()) 
                     && p.getDatumVolontiranja().toLocalDate().equals(datumVolontiranja)) {
@@ -196,7 +180,7 @@ public class Controller {
                 }
             }
             
-            // Provera ograničenja pozicija (maksimalno 2 različite)
+            //2 različite
             if (korisnik != null) {
                 if (korisnik.getDozvoljenePozicije().size() < 2) {
                     korisnik.getDozvoljenePozicije().add(prijava.getPozicija());
@@ -229,11 +213,9 @@ public class Controller {
                 return "Možete biti u maksimalno 5 popodnevnih smena!";
             }
             
-            // Dodaj prijavu
             prijava.setId(nextPrijavaId++);
             prijave.add(prijava);
             
-            // Generiši tekstualni fajl
             generisiPotvrdu(prijava);
             
             sacuvajPodatke();
@@ -249,13 +231,11 @@ public class Controller {
         
         List<Prijava> rezultat = new ArrayList<>();
         for (Prijava p : prijave) {
-            // Ako je email null (gost), proveravamo samo JMBG
-            if (email == null) {
+            if (email == null) { //gost
                 if (p.getJmbg().equals(jmbg)) {
                     rezultat.add(p);
                 }
             } else {
-                // Za registrovane korisnike proveravamo i JMBG i email
                 if (p.getJmbg().equals(jmbg) && p.getEmail().equals(email)) {
                     rezultat.add(p);
                 }
@@ -285,7 +265,6 @@ public class Controller {
                 return "Prijava nije pronađena!";
             }
             
-            // Provera da li je prijava zaključana
             LocalDateTime sada = LocalDateTime.now();
             long satiDoSmene = ChronoUnit.HOURS.between(sada, prijava.getDatumVolontiranja());
             
@@ -305,7 +284,6 @@ public class Controller {
                     return "Datum volontiranja ne može biti posle finala (01.02.2026)!";
                 }
                 
-                // Provera da li već postoji prijava za novi datum
                 for (Prijava p : prijave) {
                     if (!p.getId().equals(prijavaId) 
                         && p.getJmbg().equals(jmbg)
@@ -317,7 +295,7 @@ public class Controller {
                 prijava.setDatumVolontiranja(noviDatum);
             }
             
-            // Provera ograničenja smena
+            //ograničenje smena
             if (novaSmena != null && novaSmena != prijava.getSmena()) {
                 int brojVecernjih = 0;
                 for (Prijava p : prijave) {
@@ -429,7 +407,7 @@ public class Controller {
 
         writer.println("========================================");
         writer.println("   POTVRDA O PRIJAVI ZA VOLONTIRANJE");
-        writer.println("   AUSTRALIAN OPEN 2026");
+        writer.println("         AUSTRALIAN OPEN 2026");
         writer.println("========================================");
         writer.println();
 

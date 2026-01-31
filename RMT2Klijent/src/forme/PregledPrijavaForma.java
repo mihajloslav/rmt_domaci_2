@@ -258,7 +258,6 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
             KlijentskiZahtev zahtev;
             
             if (guestMode) {
-                // Guest mode - poveži se sa serverom i traži prijave po JMBG-u
                 if (!kom.isKonektovan() && !kom.poveziSe()) {
                     JOptionPane.showMessageDialog(this,
                         "Ne mogu se povezati sa serverom!",

@@ -187,12 +187,10 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
             KlijentskiZahtev zahtev;
             
             if (guestMode) {
-                // Guest mode - koristi podatke iz Korisnik objekta
                 String jmbg = ulogovaniKorisnik.getJmbg();
                 String ime = ulogovaniKorisnik.getIme();
                 String prezime = ulogovaniKorisnik.getPrezime();
                 
-                // Poveži se sa serverom ako je guest
                 if (!kom.isKonektovan() && !kom.poveziSe()) {
                     JOptionPane.showMessageDialog(this,
                         "Ne mogu se povezati sa serverom!",
@@ -200,7 +198,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                     return;
                 }
                 
-                // Proveri da li JMBG pripada registrovanom korisniku
                 Map<String, Object> provera = new HashMap<>();
                 provera.put("jmbg", jmbg);
                 
@@ -217,7 +214,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                     return;
                 }
                 
-                // Ako je JMBG registrovanog korisnika, zabrani
                 if (odgovorProvera.getOdgovor() != null && (Boolean) odgovorProvera.getOdgovor()) {
                     JOptionPane.showMessageDialog(this,
                         "Ovaj JMBG pripada već registrovanom korisniku!\n" +
@@ -226,7 +222,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                     return;
                 }
                 
-                // Koristi podatke koji su već uneti
                 Map<String, Object> podaci = new HashMap<>();
                 podaci.put("datum", datumVolontiranja);
                 podaci.put("smena", smena);
