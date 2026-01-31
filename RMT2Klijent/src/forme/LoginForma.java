@@ -186,9 +186,9 @@ public class LoginForma extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonRegistrujSeActionPerformed
 
     private void jButtonGostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonGostActionPerformed
-        // Guest mode - ulazak bez autentifikacije
-        GlavnaForma glavna = new GlavnaForma(null);
-        glavna.setVisible(true);
+        // Guest mode - otvara formu za unos podataka gosta
+        GostLoginForma gostForma = new GostLoginForma();
+        gostForma.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jButtonGostActionPerformed
 

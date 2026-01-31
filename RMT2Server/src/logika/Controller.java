@@ -28,7 +28,7 @@ public class Controller {
     
     private static final String KORISNICI_FILE = "korisnici.dat";
     private static final String PRIJAVE_FILE = "prijave.dat";
-    private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 1);
+    private static final LocalDa1te DATUM_FINALA = LocalDate.of(2026, 2, 3);
     
     // Email regex pattern
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
@@ -50,7 +50,7 @@ public class Controller {
      * Vraća: null ako je uspešno, poruku greške ako nije
      * Format uspešnog odgovora: "SUCCESS|<broj_povezanih_prijava>"
      */
-    public String registrujKorisnika(Korisnik korisnik) {
+    public synchronized String registrujKorisnika(Korisnik korisnik) {
         try {
             if (korisnik.getUsername() == null || korisnik.getUsername().trim().isEmpty()) {
                 return "Username ne može biti prazan!";
@@ -156,7 +156,7 @@ public class Controller {
      * @param jmbg JMBG za proveru
      * @return true ako JMBG pripada registrovanom korisniku, false inače
      */
-    public boolean daLiJMBGPripadaRegistrovanomKorisniku(String jmbg) {
+    public synchronized boolean daLiJMBGPripadaRegistrovanomKorisniku(String jmbg) {
         for (Korisnik k : korisnici) {
             if (k.getJmbg().equals(jmbg)) {
                 return true;
@@ -169,7 +169,7 @@ public class Controller {
         return aktivniKorisnici.size();
     }
     
-    public String prijaviVolontera(Prijava prijava, Korisnik korisnik) {
+    public synchronized String prijaviVolontera(Prijava prijava, Korisnik korisnik) {
         try {
             String greska = validirajJMBG(prijava.getJmbg());
             if (greska != null) return greska;
@@ -244,24 +244,32 @@ public class Controller {
         }
     }
     
-    public List<Prijava> pregledPrijava(String jmbg, String email) {
+    public synchronized List<Prijava> pregledPrijava(String jmbg, String email) {
         azurirajStatusePrijava();
         
         List<Prijava> rezultat = new ArrayList<>();
         for (Prijava p : prijave) {
-            if (p.getJmbg().equals(jmbg) && p.getEmail().equals(email)) {
-                rezultat.add(p);
+            // Ako je email null (gost), proveravamo samo JMBG
+            if (email == null) {
+                if (p.getJmbg().equals(jmbg)) {
+                    rezultat.add(p);
+                }
+            } else {
+                // Za registrovane korisnike proveravamo i JMBG i email
+                if (p.getJmbg().equals(jmbg) && p.getEmail().equals(email)) {
+                    rezultat.add(p);
+                }
             }
         }
         return rezultat;
     }
     
-    public List<Prijava> pregledSvihPrijava() {
+    public synchronized List<Prijava> pregledSvihPrijava() {
         azurirajStatusePrijava();
         return new ArrayList<>(prijave); // Vraća kopiju liste svih prijava
     }
     
-    public String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 
+    public synchronized String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 
                                             Smena novaSmena, Pozicija novaPozicija, 
                                             String jmbg) {
         try {
@@ -352,7 +360,7 @@ public class Controller {
         }
     }
     
-    public String otkaziPrijavu(Long prijavaId, String jmbg) {
+    public synchronized String otkaziPrijavu(Long prijavaId, String jmbg) {
         try {
             Prijava prijava = null;
             for (Prijava p : prijave) {

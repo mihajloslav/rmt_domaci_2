@@ -191,9 +191,13 @@ public class ObradaKlijentskihZahteva extends Thread {
         Map<String, Object> podaci = (Map<String, Object>) zahtev.getParametar();
         
         if (podaci != null && podaci.containsKey("guestMode")) {
-            // Guest mode - vrati SVE prijave
-            List<Prijava> svePrijave = controller.pregledSvihPrijava();
-            return new ServerskiOdgovor(svePrijave, "Lista svih prijava (Guest mode)");
+            // Guest mode - vrati prijave po JMBG-u
+            String jmbg = (String) podaci.get("jmbg");
+            if (jmbg != null && !jmbg.isEmpty()) {
+                List<Prijava> gostPrijave = controller.pregledPrijava(jmbg, null);
+                return new ServerskiOdgovor(gostPrijave, "Lista mojih prijava (Gost)");
+            }
+            return new ServerskiOdgovor(null, "JMBG nije prosleđen!");
         } else if (ulogovaniKorisnik != null) {
             // Registrovani korisnik - vrati samo njegove prijave
             List<Prijava> prijave = controller.pregledPrijava(

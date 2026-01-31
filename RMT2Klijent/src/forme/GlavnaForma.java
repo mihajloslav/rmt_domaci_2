@@ -31,11 +31,11 @@ public class GlavnaForma extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         this.ulogovaniKorisnik = korisnik;
-        this.guestMode = (korisnik == null);
+        this.guestMode = (korisnik != null && "GOST".equals(korisnik.getUsername()));
         
         if (guestMode) {
-            jLabelInfo.setText("Dobrodošli, Gost! (Guest mode - ograničene opcije)");
-            jButtonPregled.setText("Pregled svih prijava");
+            jLabelInfo.setText("Dobrodošli, " + korisnik.getIme() + " " + korisnik.getPrezime() + "! (Gost - ograničene opcije)");
+            jButtonPregled.setText("Pregled mojih prijava");
         } else {
             jLabelInfo.setText("Dobrodošli, " + ulogovaniKorisnik.getIme() + " " + ulogovaniKorisnik.getPrezime() + "!");
         }
@@ -117,23 +117,13 @@ public class GlavnaForma extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButtonPrijavaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPrijavaActionPerformed
-        if (guestMode) {
-            PrijavaVolonteraForma forma = new PrijavaVolonteraForma(null);
-            forma.setVisible(true);
-        } else {
-            PrijavaVolonteraForma forma = new PrijavaVolonteraForma(ulogovaniKorisnik);
-            forma.setVisible(true);
-        }
+        PrijavaVolonteraForma forma = new PrijavaVolonteraForma(ulogovaniKorisnik);
+        forma.setVisible(true);
     }//GEN-LAST:event_jButtonPrijavaActionPerformed
 
     private void jButtonPregledActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonPregledActionPerformed
-        if (guestMode) {
-            PregledPrijavaForma forma = new PregledPrijavaForma(null);
-            forma.setVisible(true);
-        } else {
-            PregledPrijavaForma forma = new PregledPrijavaForma(ulogovaniKorisnik);
-            forma.setVisible(true);
-        }
+        PregledPrijavaForma forma = new PregledPrijavaForma(ulogovaniKorisnik);
+        forma.setVisible(true);
     }//GEN-LAST:event_jButtonPregledActionPerformed
 
     private void jButtonOdjaviSeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonOdjaviSeActionPerformed

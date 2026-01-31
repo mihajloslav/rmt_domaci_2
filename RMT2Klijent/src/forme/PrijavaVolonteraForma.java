@@ -39,19 +39,14 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         this.ulogovaniKorisnik = korisnik;
-        this.guestMode = (korisnik == null);
+        this.guestMode = (korisnik != null && "GOST".equals(korisnik.getUsername()));
         
         if (guestMode) {
-            jLabelInfo.setText("Prijavljujete se kao GOST (bez registracije).");
-            // Prikaži JMBG polja za gosta
-            jLabelJMBG.setVisible(true);
-            txtJMBG.setVisible(true);
+            jLabelInfo.setText("Prijavljujete se kao GOST: " + korisnik.getIme() + " " + korisnik.getPrezime() + 
+                    ", JMBG: " + korisnik.getJmbg() + ".");
         } else {
             jLabelInfo.setText("Prijavljujete se kao: " + ulogovaniKorisnik.getIme() + " " + ulogovaniKorisnik.getPrezime() + 
                     ", JMBG: " + ulogovaniKorisnik.getJmbg() + ".");
-            // Sakrij JMBG polja za registrovane korisnike
-            jLabelJMBG.setVisible(false);
-            txtJMBG.setVisible(false);
         }
     }
 
@@ -75,8 +70,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jButtonPrijaviSe = new javax.swing.JButton();
         jButtonZatvori = new javax.swing.JButton();
-        jLabelJMBG = new javax.swing.JLabel();
-        txtJMBG = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Australian Open 2026 - Prijava za volontiranje");
@@ -106,8 +99,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
         jButtonZatvori.setText("Zatvori");
         jButtonZatvori.addActionListener(this::jButtonZatvoriActionPerformed);
 
-        jLabelJMBG.setText("JMBG:");
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -126,21 +117,14 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, 265, Short.MAX_VALUE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel3)
-                                    .addComponent(jLabel4))
-                                .addGap(0, 0, Short.MAX_VALUE))
-                            .addComponent(jLabelInfo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(jLabelInfo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(txtDatum)
-                            .addComponent(cmbSmena, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(cmbPozicija, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabelJMBG)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtJMBG, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                            .addComponent(cmbSmena, 0, 359, Short.MAX_VALUE)
+                            .addComponent(cmbPozicija, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -149,10 +133,7 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                 .addGap(15, 15, 15)
                 .addComponent(jLabel1)
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabelJMBG)
-                    .addComponent(jLabelInfo)
-                    .addComponent(txtJMBG, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jLabelInfo)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
@@ -206,14 +187,10 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
             KlijentskiZahtev zahtev;
             
             if (guestMode) {
-                // Guest mode - proveri JMBG iz polja
-                String jmbg = txtJMBG.getText().trim();
-                if (jmbg.isEmpty() || !jmbg.matches("\\d{13}")) {
-                    JOptionPane.showMessageDialog(this, 
-                        "JMBG mora biti tačno 13 cifara!", 
-                        "Upozorenje", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
+                // Guest mode - koristi podatke iz Korisnik objekta
+                String jmbg = ulogovaniKorisnik.getJmbg();
+                String ime = ulogovaniKorisnik.getIme();
+                String prezime = ulogovaniKorisnik.getPrezime();
                 
                 // Poveži se sa serverom ako je guest
                 if (!kom.isKonektovan() && !kom.poveziSe()) {
@@ -249,26 +226,14 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
                     return;
                 }
                 
-                // Traži ime i prezime
-                String ime = JOptionPane.showInputDialog(this, "Unesite vaše ime:");
-                if (ime == null || ime.trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Ime je obavezno!", "Upozorenje", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                
-                String prezime = JOptionPane.showInputDialog(this, "Unesite vaše prezime:");
-                if (prezime == null || prezime.trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Prezime je obavezno!", "Upozorenje", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                
+                // Koristi podatke koji su već uneti
                 Map<String, Object> podaci = new HashMap<>();
                 podaci.put("datum", datumVolontiranja);
                 podaci.put("smena", smena);
                 podaci.put("pozicija", pozicija);
                 podaci.put("guestMode", true);
-                podaci.put("ime", ime.trim());
-                podaci.put("prezime", prezime.trim());
+                podaci.put("ime", ime);
+                podaci.put("prezime", prezime);
                 podaci.put("jmbg", jmbg);
                 
                 zahtev = new KlijentskiZahtev(Operacije.PRIJAVA_VOLONTERA, podaci);
@@ -349,8 +314,6 @@ public class PrijavaVolonteraForma extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabelInfo;
-    private javax.swing.JLabel jLabelJMBG;
     private javax.swing.JTextField txtDatum;
-    private javax.swing.JTextField txtJMBG;
     // End of variables declaration//GEN-END:variables
 }

@@ -36,7 +36,7 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
      */
     public PregledPrijavaForma(Korisnik korisnik) {
         this.ulogovaniKorisnik = korisnik;
-        this.guestMode = (korisnik == null);
+        this.guestMode = (korisnik != null && "GOST".equals(korisnik.getUsername()));
         initComponents();
         setLocationRelativeTo(null);
         
@@ -44,7 +44,7 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
             // Guest mode - sakri dugmad za izmenu i otkazivanje
             jButtonIzmeni.setEnabled(false);
             jButtonOtkazi.setEnabled(false);
-            setTitle("Australian Open 2026 - Pregled SVIH prijava (Guest mode)");
+            setTitle("Australian Open 2026 - Pregled mojih prijava (Gost - " + korisnik.getIme() + " " + korisnik.getPrezime() + ")");
         }
         
         ucitajPrijave();
@@ -258,7 +258,7 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
             KlijentskiZahtev zahtev;
             
             if (guestMode) {
-                // Guest mode - poveži se sa serverom i traži SVE prijave
+                // Guest mode - poveži se sa serverom i traži prijave po JMBG-u
                 if (!kom.isKonektovan() && !kom.poveziSe()) {
                     JOptionPane.showMessageDialog(this,
                         "Ne mogu se povezati sa serverom!",
@@ -268,6 +268,7 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
                 
                 Map<String, Object> podaci = new HashMap<>();
                 podaci.put("guestMode", true);
+                podaci.put("jmbg", ulogovaniKorisnik.getJmbg());
                 zahtev = new KlijentskiZahtev(Operacije.PREGLED_PRIJAVA, podaci);
                 kom.posaljiZahtev(zahtev);
             } else {
