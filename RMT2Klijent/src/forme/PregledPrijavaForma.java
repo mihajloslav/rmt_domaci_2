@@ -41,7 +41,6 @@ public class PregledPrijavaForma extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         
         if (guestMode) {
-            // Guest mode - sakri dugmad za izmenu i otkazivanje
             jButtonIzmeni.setEnabled(false);
             jButtonOtkazi.setEnabled(false);
             setTitle("Australian Open 2026 - Pregled mojih prijava (Gost - " + korisnik.getIme() + " " + korisnik.getPrezime() + ")");

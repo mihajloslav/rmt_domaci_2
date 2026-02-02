@@ -30,7 +30,6 @@ public class Controller {
     private static final String PRIJAVE_FILE = "prijave.dat";
     private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 3);
     
-    // Email regex pattern
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
     );
@@ -190,7 +189,7 @@ public class Controller {
                 }
             }
             
-            // Provera ograničenja smena
+            //večernje
             int brojVecernjih = 0;
             for (Prijava p : prijave) {
                 if (p.getJmbg().equals(prijava.getJmbg()) && p.getSmena() == Smena.VECERNJA) {
@@ -246,7 +245,7 @@ public class Controller {
     
     public synchronized List<Prijava> pregledSvihPrijava() {
         azurirajStatusePrijava();
-        return new ArrayList<>(prijave); // Vraća kopiju liste svih prijava
+        return new ArrayList<>(prijave);
     }
     
     public synchronized String izmeniPrijavu(Long prijavaId, LocalDateTime noviDatum, 

@@ -23,7 +23,7 @@ public class Korisnik implements Serializable {
     private String email;
     private LocalDateTime datumRegistracije;
     private List<Prijava> prijave;
-    private Set<Pozicija> dozvoljenePozicije; // Maksimalno 2 različite pozicije
+    private Set<Pozicija> dozvoljenePozicije; 
 
     public Korisnik() {
         this.prijave = new ArrayList<>();

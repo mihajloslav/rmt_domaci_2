@@ -148,7 +148,6 @@ public class GostLoginForma extends javax.swing.JFrame {
                 return;
             }
             
-            // Proveri da li JMBG već postoji kod registrovanog korisnika
             Komunikacija kom = Komunikacija.getInstance();
             
             if (!kom.poveziSe()) {
@@ -173,7 +172,6 @@ public class GostLoginForma extends javax.swing.JFrame {
                 return;
             }
             
-            // Ako je JMBG registrovanog korisnika, zabrani
             if (odgovorProvera.getOdgovor() != null && (Boolean) odgovorProvera.getOdgovor()) {
                 JOptionPane.showMessageDialog(this,
                     "Ovaj JMBG pripada već registrovanom korisniku!\n" +
@@ -183,14 +181,13 @@ public class GostLoginForma extends javax.swing.JFrame {
                 return;
             }
             
-            // Kreiraj privremeni Korisnik objekat za gosta
+            //Gost objekat
             Korisnik gost = new Korisnik();
             gost.setIme(ime);
             gost.setPrezime(prezime);
             gost.setJmbg(jmbg);
-            gost.setUsername("GOST"); // Oznaka za gosta
+            gost.setUsername("GOST"); 
             
-            // Otvori glavnu formu sa gost podacima
             GlavnaForma glavna = new GlavnaForma(gost);
             glavna.setVisible(true);
             this.dispose();
