@@ -219,8 +219,6 @@ public class Controller {
             prijava.setId(nextPrijavaId++);
             prijave.add(prijava);
             
-            generisiPotvrdu(prijava);
-            
             sacuvajPodatke();
             return null; // Uspeh
             
@@ -395,45 +393,6 @@ public class Controller {
             }
         }
     }
-    
-    private void generisiPotvrdu(Prijava prijava) {
-    try {
-        File folder = new File("prijave");
-        if (!folder.exists()) {
-            folder.mkdirs(); 
-        }
-
-        String fileName = "prijave/Prijava_" + prijava.getId() + "_" +
-                          prijava.getJmbg() + ".txt";
-
-        PrintWriter writer = new PrintWriter(new FileWriter(fileName));
-
-        writer.println("========================================");
-        writer.println("   POTVRDA O PRIJAVI ZA VOLONTIRANJE");
-        writer.println("         AUSTRALIAN OPEN 2026");
-        writer.println("========================================");
-        writer.println();
-
-        writer.println("ID Prijave: " + prijava.getId());
-        writer.println("Ime: " + prijava.getIme());
-        writer.println("Prezime: " + prijava.getPrezime());
-        writer.println("JMBG: " + prijava.getJmbg());
-        writer.println("Email: " + prijava.getEmail());
-        writer.println("Datum volontiranja: " +
-                prijava.getDatumVolontiranja().toLocalDate());
-        writer.println("Smena: " + prijava.getSmena());
-        writer.println("Pozicija: " + prijava.getPozicija());
-        writer.println("Datum prijave: " + prijava.getDatumPrijave());
-
-        writer.println();
-        writer.println("========================================");
-        writer.close();
-
-    } catch (IOException e) {
-        System.err.println("Greška pri generisanju potvrde: " + e.getMessage());
-    }
-}
-
     
     private void sacuvajPodatke() {
         try {

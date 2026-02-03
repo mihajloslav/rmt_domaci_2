@@ -114,7 +114,6 @@ public class ObradaKlijentskihZahteva extends Thread {
         if (rezultat == null) {
             return new ServerskiOdgovor(true, "Uspešno ste se registrovali!");
         } else if (rezultat.startsWith("USPEH:")) {
-            // Parsiramo broj povezanih prijava
             String[] delovi = rezultat.split(":");
             int brojPrijava = Integer.parseInt(delovi[1]);
             String poruka = "Uspešno ste se registrovali!\n" +
