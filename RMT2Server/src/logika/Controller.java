@@ -28,7 +28,7 @@ public class Controller {
     
     private static final String KORISNICI_FILE = "korisnici.dat";
     private static final String PRIJAVE_FILE = "prijave.dat";
-    private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 3);
+    private static final LocalDate DATUM_FINALA = LocalDate.of(2026, 2, 10);
     
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
@@ -78,6 +78,10 @@ public class Controller {
             greska = validirajEmail(korisnik.getEmail());
             if (greska != null) {
                 return greska;
+            }
+            
+            if (korisnik.getEmail().equalsIgnoreCase("guest@guest.com")) {
+                return "Email adresa guest@guest.com je rezervisana za gost korisnike!";
             }
             
             for (Korisnik k : korisnici) {
